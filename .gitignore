@@ -1,0 +1,24 @@
+# Dependencies: re-created by "npm install", never uploaded
+node_modules/
+
+# Secrets: passwords and keys, NEVER uploaded
+.env
+.env.*
+!.env.example
+
+# User-uploaded images (profile and portfolio photos)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Test coverage reports
+coverage/
+
+# Windows and editor files
+Thumbs.db
+Desktop.ini
+.vscode/
