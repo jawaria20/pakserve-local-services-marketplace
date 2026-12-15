@@ -1,0 +1,84 @@
+// backend/src/controllers/auth.controller.js
+// Receives each authentication request, calls the service, and sends
+// the response. Express 5 passes any thrown error to errorHandler.js.
+
+const auth = require('../services/auth.service');
+const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/email');
+const { sendSuccess } = require('../utils/response');
+const { COOKIE_NAME, COOKIE_MAX_AGE_MS } = require('../config/auth');
+
+// The login token lives in an httpOnly cookie: page JavaScript cannot
+// read it, so a script injected into a page cannot steal it.
+const cookieOptions = () => ({
+  httpOnly: true,
+  sameSite: 'strict',                              // not sent from other websites
+  secure: process.env.NODE_ENV === 'production',   // HTTPS only on the live site
+  path: '/'
+});
+
+async function registerConsumer(req, res) {
+  const user = await auth.registerConsumer(req.body);
+  const raw = await auth.createVerificationToken(user.user_id);
+  await sendVerificationEmail(user, raw);
+  sendSuccess(res, { user }, 201, 'Account created. Please check your email to verify your address.');
+}
+
+async function registerProvider(req, res) {
+  const user = await auth.registerProvider(req.body);
+  const raw = await auth.createVerificationToken(user.user_id);
+  await sendVerificationEmail(user, raw);
+  sendSuccess(res, { user, provider_status: 'pending' }, 201,
+    'Account created. Please verify your email. An admin will review your provider profile.');
+}
+
+async function verifyEmail(req, res) {
+  await auth.verifyEmail(req.body.token);
+  sendSuccess(res, null, 200, 'Email verified. You can now log in.');
+}
+
+// Same answer whether or not the email exists, so this cannot be used
+// to discover who has an account.
+async function resendVerification(req, res) {
+  const user = await auth.findUserByEmail(req.body.email);
+  if (user && !user.is_verified && user.is_active) {
+    const raw = await auth.createVerificationToken(user.user_id);
+    await sendVerificationEmail(user, raw);
+  }
+  sendSuccess(res, null, 200, 'If this email needs verifying, a new link has been sent.');
+}
+
+async function login(req, res) {
+  const { token, user } = await auth.login(req.body.email, req.body.password);
+  res.cookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: COOKIE_MAX_AGE_MS });
+  sendSuccess(res, { user }, 200, 'Logged in.');
+}
+
+async function logout(req, res) {
+  res.clearCookie(COOKIE_NAME, cookieOptions());
+  sendSuccess(res, null, 200, 'Logged out.');
+}
+
+async function me(req, res) {
+  sendSuccess(res, await auth.getMe(req.user.user_id));
+}
+
+// Same answer whether or not the email exists (see resendVerification)
+async function forgotPassword(req, res) {
+  const user = await auth.findUserByEmail(req.body.email);
+  if (user && user.is_active) {
+    const raw = await auth.createResetToken(user.user_id);
+    await sendPasswordResetEmail(user, raw);
+  }
+  sendSuccess(res, null, 200, 'If an account exists for this email, a reset link has been sent.');
+}
+
+async function resetPassword(req, res) {
+  await auth.resetPassword(req.body.token, req.body.password);
+  res.clearCookie(COOKIE_NAME, cookieOptions());
+  sendSuccess(res, null, 200, 'Password changed. Please log in with your new password.');
+}
+
+module.exports = {
+  registerConsumer, registerProvider, verifyEmail, resendVerification,
+  login, logout, me, forgotPassword, resetPassword
+};

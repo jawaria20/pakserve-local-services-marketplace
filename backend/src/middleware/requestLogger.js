@@ -4,6 +4,7 @@
 // Bodies are never printed, so passwords never reach the log.
 
 function requestLogger(req, res, next) {
+  if (process.env.NODE_ENV === 'test') return next(); // keep test output clean
   const start = process.hrtime.bigint();
   res.on('finish', () => {
     const ms = Number(process.hrtime.bigint() - start) / 1e6;

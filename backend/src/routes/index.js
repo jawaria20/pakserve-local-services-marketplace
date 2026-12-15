@@ -10,8 +10,9 @@ const router = express.Router();
 router.get('/health', system.health);
 router.get('/cities', system.cities);
 
+router.use('/auth', require('./auth.routes'));                // Module 3
+
 // Coming in later modules:
-// router.use('/auth', require('./auth.routes'));            // Module 3
 // router.use('/categories', require('./category.routes'));  // Module 4
 
 module.exports = router;
