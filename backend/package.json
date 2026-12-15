@@ -2,14 +2,14 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "PakServe: Local Services Marketplace - backend API (Node.js and Express)",
-  "main": "server.js",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "db:test": "node --env-file-if-exists=.env scripts/test-db.js",
-    "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js"
+    "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js",
+    "db:rules": "node --env-file-if-exists=.env scripts/test-rules.js"
   },
-
   "keywords": [],
   "author": "Jawaria Zia",
   "license": "ISC",
@@ -17,6 +17,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
+    "helmet": "^9.0.0",
     "mysql2": "^3.26.6"
   }
 }

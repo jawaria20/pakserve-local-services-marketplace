@@ -1,0 +1,40 @@
+// backend/src/app.js
+// Builds the Express application: security, body reading, logging,
+// the API routes, the website files and error handling.
+// (Starting the server is done separately in server.js.)
+
+const path = require('path');
+const express = require('express');
+const helmet = require('helmet');
+
+const apiRoutes = require('./routes');
+const requestLogger = require('./middleware/requestLogger');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+
+// 1. Security headers. Helmet's Content Security Policy blocks inline
+//    <script> code, so all page scripts must be in .js files (CR-19).
+app.use(helmet());
+
+// 2. Log every request (method, URL, status, time).
+app.use(requestLogger);
+
+// 3. Read JSON request bodies, up to 100 KB.
+app.use(express.json({ limit: '100kb' }));
+
+// 4. The API. Frontend and API share one address and port (CR-16),
+//    so no CORS setup is needed.
+app.use('/api', apiRoutes);
+
+// 5. Unknown /api address -> JSON 404.
+app.use('/api', notFound);
+
+// 6. The website: files in the frontend folder (Module 6 onward).
+app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
+
+// 7. Every error ends here and becomes one clean JSON response.
+app.use(errorHandler);
+
+module.exports = app;

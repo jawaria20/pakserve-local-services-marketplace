@@ -1,0 +1,17 @@
+// backend/src/routes/index.js
+// The main API router. Every route here starts with /api
+// (see app.js). New modules add their routers below.
+
+const express = require('express');
+const system = require('../controllers/system.controller');
+
+const router = express.Router();
+
+router.get('/health', system.health);
+router.get('/cities', system.cities);
+
+// Coming in later modules:
+// router.use('/auth', require('./auth.routes'));            // Module 3
+// router.use('/categories', require('./category.routes'));  // Module 4
+
+module.exports = router;
