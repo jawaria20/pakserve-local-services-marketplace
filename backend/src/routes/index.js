@@ -11,8 +11,7 @@ router.get('/health', system.health);
 router.get('/cities', system.cities);
 
 router.use('/auth', require('./auth.routes'));                // Module 3
-
-// Coming in later modules:
-// router.use('/categories', require('./category.routes'));  // Module 4
+router.use('/categories', require('./category.routes'));      // Module 4
+router.use('/admin', require('./admin.routes'));              // admin only
 
 module.exports = router;
