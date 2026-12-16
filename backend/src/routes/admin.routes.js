@@ -7,6 +7,8 @@ const { requireAuth, requireRole } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const categoryRules = require('../validators/category.validators');
 const categories = require('../controllers/category.controller');
+const adminRules = require('../validators/admin.validators');
+const admin = require('../controllers/admin.controller');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('admin'));
@@ -16,6 +18,17 @@ router.get('/categories',       categories.adminList);
 router.post('/categories',      categoryRules.create, validate, categories.create);
 router.patch('/categories/:id', categoryRules.update, validate, categories.update);
 
-// Coming later: providers (approve/reject/suspend), reviews, audit log
+// Providers: review and decide (Module 10, needed for the core journey)
+router.get('/providers',              adminRules.listProviders, validate, admin.listProviders);
+router.get('/providers/:id',          adminRules.id, validate, admin.getProvider);
+router.post('/providers/:id/approve', adminRules.id, validate, admin.approve);
+router.post('/providers/:id/reject',  adminRules.reject, validate, admin.reject);
+
+// User accounts: suspend and reactivate (consumers and providers)
+router.get('/users',                  adminRules.listUsers, validate, admin.listUsers);
+router.post('/users/:id/suspend',     adminRules.suspend, validate, admin.suspend);
+router.post('/users/:id/reactivate',  adminRules.reactivate, validate, admin.reactivate);
+
+// Coming later: reviews, bookings overview, audit log, dashboard numbers
 
 module.exports = router;
