@@ -9,6 +9,8 @@ const { singleImage } = require('../middleware/upload');
 const validate = require('../middleware/validate');
 const rules = require('../validators/provider.validators');
 const c = require('../controllers/provider.controller');
+const bookingRules = require('../validators/booking.validators');
+const b = require('../controllers/booking.controller');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('provider'), loadProvider);
@@ -27,5 +29,15 @@ router.patch('/listings/:id',      rules.updateListing, validate, c.updateListin
 router.get('/portfolio',           c.listPhotos);
 router.post('/portfolio',          singleImage, rules.photoCaption, validate, c.addPhoto);
 router.delete('/portfolio/:id',    rules.photoId, validate, c.deletePhoto);
+
+router.get('/bookings',               bookingRules.list, validate, b.providerList);
+router.get('/bookings/:id',           bookingRules.id, validate, b.providerOne);
+router.post('/bookings/:id/accept',   bookingRules.id, validate, b.providerAction('accept'));
+router.post('/bookings/:id/start',    bookingRules.id, validate, b.providerAction('start'));
+router.post('/bookings/:id/complete', bookingRules.id, validate, b.providerAction('complete'));
+router.post('/bookings/:id/cancel',   bookingRules.providerCancel, validate, b.providerAction('cancel'));
+
+router.get('/reviews',                b.providerReviews);
+router.post('/reviews/:id/respond',   bookingRules.respond, validate, b.respond);
 
 module.exports = router;

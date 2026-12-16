@@ -9,6 +9,7 @@ const categoryRules = require('../validators/category.validators');
 const categories = require('../controllers/category.controller');
 const adminRules = require('../validators/admin.validators');
 const admin = require('../controllers/admin.controller');
+const bookingRules = require('../validators/booking.validators');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('admin'));
@@ -29,6 +30,12 @@ router.get('/users',                  adminRules.listUsers, validate, admin.list
 router.post('/users/:id/suspend',     adminRules.suspend, validate, admin.suspend);
 router.post('/users/:id/reactivate',  adminRules.reactivate, validate, admin.reactivate);
 
-// Coming later: reviews, bookings overview, audit log, dashboard numbers
+// Dashboard numbers, bookings overview, reviews, audit log
+router.get('/stats',                  admin.stats);
+router.get('/bookings',               bookingRules.list, validate, admin.listBookings);
+router.get('/reviews',                bookingRules.adminReviews, validate, admin.listReviews);
+router.post('/reviews/:id/hide',      bookingRules.hideReview, validate, admin.hideReview);
+router.post('/reviews/:id/unhide',    bookingRules.id, validate, admin.unhideReview);
+router.get('/audit-log',              bookingRules.auditLog, validate, admin.auditLog);
 
 module.exports = router;

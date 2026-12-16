@@ -157,4 +157,34 @@ async function setUserActive(adminId, userId, active, reason) {
   });
 }
 
-module.exports = { listProviders, getProvider, decideProvider, listUsers, setUserActive };
+// --- Dashboard numbers and audit log ------------------------------------------
+
+// Real counts from the database for the admin dashboard (no made-up numbers)
+async function stats() {
+  const [[row]] = await pool.query(`
+    SELECT
+      (SELECT COUNT(*) FROM users WHERE role = 'consumer')                         AS consumers,
+      (SELECT COUNT(*) FROM users WHERE role = 'provider')                         AS providers,
+      (SELECT COUNT(*) FROM provider_profiles WHERE status = 'pending')            AS pending_providers,
+      (SELECT COUNT(*) FROM users WHERE is_active = FALSE)                         AS suspended_users,
+      (SELECT COUNT(*) FROM bookings)                                              AS bookings,
+      (SELECT COUNT(*) FROM bookings WHERE status IN ('pending','accepted','in_progress')) AS open_bookings,
+      (SELECT COUNT(*) FROM bookings WHERE status = 'completed')                   AS completed_bookings,
+      (SELECT COUNT(*) FROM reviews)                                               AS reviews,
+      (SELECT COUNT(*) FROM reviews WHERE is_hidden = TRUE)                        AS hidden_reviews,
+      (SELECT COUNT(*) FROM service_listings WHERE is_active = TRUE)               AS active_listings`);
+  return row;
+}
+
+async function auditLog({ targetType, page = 1, limit = 50 }) {
+  const where = targetType ? 'l.target_type = ?' : '1 = 1';
+  const params = targetType ? [targetType] : [];
+  const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM admin_audit_log l WHERE ${where}`, params);
+  const [rows] = await pool.query(
+    `SELECT l.log_id, l.action, l.target_type, l.target_id, l.reason, l.created_at, u.full_name AS admin_name
+     FROM admin_audit_log l JOIN users u ON u.user_id = l.admin_id
+     WHERE ${where} ORDER BY l.created_at DESC, l.log_id DESC LIMIT ? OFFSET ?`, [...params, limit, (page - 1) * limit]);
+  return { results: rows, total, page, limit, pages: Math.ceil(total / limit) };
+}
+
+module.exports = { listProviders, getProvider, decideProvider, listUsers, setUserActive, stats, auditLog };

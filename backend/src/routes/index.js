@@ -13,6 +13,8 @@ router.get('/cities', system.cities);
 router.use('/auth', require('./auth.routes'));                // Module 3
 router.use('/categories', require('./category.routes'));      // Module 4
 router.use('/provider', require('./provider.routes'));        // Module 5
+router.use('/bookings', require('./booking.routes'));         // Modules 7-8: consumer bookings and reviews
+router.use('/notifications', require('./notification.routes')); // Module 9
 router.use('/', require('./search.routes'));                  // Module 6: /search, /providers/:id
 router.use('/admin', require('./admin.routes'));              // admin only
 
