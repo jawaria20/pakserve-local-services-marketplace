@@ -31,10 +31,13 @@ app.use('/api', apiRoutes);
 // 5. Unknown /api address -> JSON 404.
 app.use('/api', notFound);
 
-// 6. The website: files in the frontend folder (Module 6 onward).
+// 6. Uploaded images (portfolio photos), e.g. /uploads/portfolio/3f2c….jpg
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), { index: false, dotfiles: 'deny' }));
+
+// 7. The website: files in the frontend folder (Module 6 onward).
 app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
 
-// 7. Every error ends here and becomes one clean JSON response.
+// 8. Every error ends here and becomes one clean JSON response.
 app.use(errorHandler);
 
 module.exports = app;

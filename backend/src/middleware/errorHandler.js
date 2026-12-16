@@ -20,6 +20,18 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  // Upload problems found by multer (file too big, too many files, ...)
+  if (err.name === 'MulterError') {
+    const tooBig = err.code === 'LIMIT_FILE_SIZE';
+    return res.status(tooBig ? 413 : 400).json({
+      success: false,
+      error: {
+        code: tooBig ? 'FILE_TOO_LARGE' : 'UPLOAD_ERROR',
+        message: tooBig ? 'The image must be 2 MB or smaller.' : 'Upload one image in the field named "image".'
+      }
+    });
+  }
+
   // Errors we raised on purpose with AppError
   if (err.status && err.code) {
     const error = { code: err.code, message: err.message };
