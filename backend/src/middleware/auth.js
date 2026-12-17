@@ -11,6 +11,17 @@ const { JWT_SECRET, JWT_ISSUER, COOKIE_NAME } = require('../config/auth');
 const { parseCookies } = require('../utils/cookies');
 const { passwordVersion } = require('../services/auth.service');
 
+// Returns the logged-in user, or null for a guest (never throws for guests)
+async function currentUser(req) {
+  try {
+    await requireAuth(req, null, () => {});
+    return req.user;
+  } catch (err) {
+    if (err.status === 401) return null;
+    throw err; // e.g. suspended account: let the caller report it
+  }
+}
+
 async function requireAuth(req, res, next) {
   const token = parseCookies(req.headers.cookie)[COOKIE_NAME];
   if (!token) throw new AppError(401, 'NOT_LOGGED_IN', 'Please log in to continue.');
@@ -51,4 +62,4 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { requireAuth, requireRole };
+module.exports = { requireAuth, requireRole, currentUser };

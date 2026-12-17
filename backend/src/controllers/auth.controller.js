@@ -3,6 +3,7 @@
 // the response. Express 5 passes any thrown error to errorHandler.js.
 
 const auth = require('../services/auth.service');
+const { currentUser } = require('../middleware/auth');
 const { sendVerificationEmail, sendPasswordResetEmail } = require('../utils/email');
 const { sendSuccess } = require('../utils/response');
 const { COOKIE_NAME, COOKIE_MAX_AGE_MS } = require('../config/auth');
@@ -58,6 +59,17 @@ async function logout(req, res) {
   sendSuccess(res, null, 200, 'Logged out.');
 }
 
+// For the website header: who is logged in? Guests get user: null with
+// status 200 (not an error), so the browser console stays clean.
+async function session(req, res) {
+  let user = null;
+  try {
+    const u = await currentUser(req);
+    if (u) user = await auth.getMe(u.user_id);
+  } catch { user = null; }
+  sendSuccess(res, { user });
+}
+
 async function me(req, res) {
   sendSuccess(res, await auth.getMe(req.user.user_id));
 }
@@ -80,5 +92,5 @@ async function resetPassword(req, res) {
 
 module.exports = {
   registerConsumer, registerProvider, verifyEmail, resendVerification,
-  login, logout, me, forgotPassword, resetPassword
+  login, logout, me, session, forgotPassword, resetPassword
 };

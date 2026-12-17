@@ -3,11 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PakServe: Local Services Marketplace</title>
+  <title>PakServe: Trusted local services, one search away</title>
+  <meta name="description" content="Find admin-approved electricians, plumbers, AC technicians, tutors and more in Bahawalpur, Multan, Lahore and across Pakistan. Book online and pay after the job.">
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <script type="module" src="/js/home.js"></script>
 </head>
-<body>
-  <h1>PakServe</h1>
-  <p>Trusted local services, one search away.</p>
-  <p>The website is being built. API status: <a href="/api/health">/api/health</a></p>
+<body class="page-home">
+  <div id="site-header"></div>
+
+  <main id="main">
+
+    <!-- ================= Section 1: Hero with search ================= -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="hero-pill">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg>
+            Bahawalpur · Multan · Lahore and more
+          </span>
+          <h1 id="hero-title">Trusted local services, <em class="nowrap">one search away.</em></h1>
+          <p class="lead">Electricians, plumbers, AC technicians, tutors and more: every provider is checked by our team before you can book them.</p>
+          <p class="urdu hero-urdu" lang="ur">بھروسے مند مقامی خدمات، بس ایک تلاش کی دوری پر</p>
+
+          <form class="search-card" action="/search.html" method="get" role="search" aria-label="Find a service">
+            <label class="search-field">
+              <span class="visually-hidden">What service do you need?</span>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>
+              <input class="search-input" type="search" name="q" placeholder="Service, e.g. AC repair" autocomplete="off" maxlength="100">
+            </label>
+            <label class="search-field search-city">
+              <span class="visually-hidden">City</span>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg>
+              <select class="search-select" name="city" data-cities>
+                <option value="">All cities</option>
+                <option>Bahawalpur</option><option>Multan</option><option>Lahore</option><option>Karachi</option>
+                <option>Islamabad</option><option>Rawalpindi</option><option>Faisalabad</option>
+                <option>Rahim Yar Khan</option><option>Bahawalnagar</option><option>Lodhran</option>
+              </select>
+            </label>
+            <button class="btn btn-gold btn-lg search-button" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>Search
+            </button>
+          </form>
+
+          <div class="popular" aria-label="Popular searches">
+            <span class="popular-label">Popular:</span>
+            <a class="chip chip-dark" href="/search.html?q=Electrician"><svg class="icon icon-sm" aria-hidden="true"><use href="/assets/icons.svg#cat-electric"></use></svg>Electrician</a>
+            <a class="chip chip-dark" href="/search.html?q=Plumber"><svg class="icon icon-sm" aria-hidden="true"><use href="/assets/icons.svg#cat-plumbing"></use></svg>Plumber</a>
+            <a class="chip chip-dark" href="/search.html?q=AC"><svg class="icon icon-sm" aria-hidden="true"><use href="/assets/icons.svg#cat-ac"></use></svg>AC service</a>
+            <a class="chip chip-dark" href="/search.html?q=Tutor"><svg class="icon icon-sm" aria-hidden="true"><use href="/assets/icons.svg#cat-education"></use></svg>Home tutor</a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-photo">
+            <picture>
+              <source type="image/webp" srcset="/assets/img/hero-landmarks-900.webp 900w, /assets/img/hero-landmarks.webp 1600w" sizes="(max-width: 1000px) 100vw, 62vw">
+              <img src="/assets/img/hero-landmarks.jpg" alt="" width="1600" height="800" fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <div class="hero-cards">
+          <div class="float-card fc-1">
+            <span class="icon-bubble gold"><svg class="icon"><use href="/assets/icons.svg#cat-electric"></use></svg></span>
+            <div><strong>Electrician</strong><small>Bahawalpur</small></div>
+            <span class="badge badge-success"><svg class="icon"><use href="/assets/icons.svg#badge-check"></use></svg>Approved</span>
+          </div>
+          <div class="float-card fc-2">
+            <span class="icon-bubble"><svg class="icon"><use href="/assets/icons.svg#calendar-check"></use></svg></span>
+            <div><strong>Booking accepted</strong><small>Tomorrow, 4:00 PM</small></div>
+          </div>
+          <div class="float-card fc-3">
+            <span class="icon-bubble gold"><svg class="icon"><use href="/assets/icons.svg#wallet"></use></svg></span>
+            <div><strong>Pay after the job</strong><small>Cash · JazzCash · Easypaisa</small></div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="trust-row">
+          <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#shield"></use></svg></span><div><strong>Checked providers</strong><span>Our team approves every profile</span></div></li>
+          <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#wallet"></use></svg></span><div><strong>Pay after the job</strong><span>Directly to the provider</span></div></li>
+          <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#star"></use></svg></span><div><strong>Real reviews</strong><span>Only from completed bookings</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Next sections (categories, how it works, providers, join as provider) come here -->
+
+  </main>
+
+  <div id="site-footer"></div>
 </body>
 </html>

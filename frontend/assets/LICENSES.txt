@@ -1,0 +1,16 @@
+Third-party assets used by the PakServe website
+================================================
+
+Fonts (SIL Open Font License 1.1, free for commercial use; full text in fonts/LICENSE-fonts.txt)
+  - Fraunces            (c) The Fraunces Project Authors
+  - DM Sans             (c) The DM Sans Project Authors
+  - Noto Nastaliq Urdu  (c) Google LLC
+
+Icons (ISC License): Lucide, https://lucide.dev  (c) Lucide Contributors
+  Selected icons are combined in assets/icons.svg.
+
+Illustrations: assets/img/hero-city.svg and favicon.svg were drawn for PakServe.
+
+PakServe logo (assets/img/brand/)
+- Original artwork made for PakServe. The letter shapes are outlines taken from
+  Plus Jakarta Sans (SIL Open Font License 1.1, Tokotype), which allows use in logos.

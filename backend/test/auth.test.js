@@ -245,3 +245,13 @@ test('T3.21 logout clears the cookie', async () => {
   assert.match(r.setCookie, /pakserve_token=;/);
   assert.match(r.setCookie, /Expires=Thu, 01 Jan 1970/);
 });
+
+test('T3.22 session: guests get user null (200); logged-in users get themselves', async () => {
+  const guest = await call('GET', '/auth/session');
+  assert.equal(guest.status, 200);
+  assert.equal(guest.body.data.user, null);
+  const login = await call('POST', '/auth/login', { email: 'demo.consumer1@example.com', password: process.env.DEMO_PASSWORD });
+  const r = await call('GET', '/auth/session', null, cookieFrom(login.setCookie));
+  assert.equal(r.body.data.user.email, 'demo.consumer1@example.com');
+  assert.equal(JSON.stringify(r.body).includes('password'), false);
+});
