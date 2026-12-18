@@ -3,8 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PakServe: Trusted local services, one search away</title>
-  <meta name="description" content="Find admin-approved electricians, plumbers, AC technicians, tutors and more in Bahawalpur, Multan, Lahore and across Pakistan. Book online and pay after the job.">
+  <title>Local Services Marketplace in Pakistan | PakServe</title>
+  <meta name="description" content="Book approved electricians, plumbers, AC repair, cleaners and tutors in Bahawalpur, Multan, Lahore and across Pakistan. Pay after the job.">
+  <link rel="canonical" href="{{SITE_URL}}/">
+
+  <!-- How the link looks when shared on WhatsApp, Facebook, X and LinkedIn -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PakServe">
+  <meta property="og:locale" content="en_PK">
+  <meta property="og:title" content="PakServe: Trusted local services, one search away">
+  <meta property="og:description" content="Book approved electricians, plumbers, AC repair, cleaners and tutors in Bahawalpur, Multan, Lahore and across Pakistan. Pay after the job.">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PakServe logo over Pakistani landmarks with the line: Trusted local services, one search away">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Structured data: tells search engines what PakServe is (data only, not run as code) -->
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "PakServe",
+    "url": "{{SITE_URL}}/",
+    "logo": "{{SITE_URL}}/assets/img/brand/app-icon-512.png",
+    "email": "pakservemarketplace@gmail.com",
+    "areaServed": {
+      "@type": "Country",
+      "name": "Pakistan"
+    },
+    "description": "Local services marketplace in Pakistan connecting customers with approved service providers."
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "PakServe",
+    "url": "{{SITE_URL}}/",
+    "inLanguage": "en-PK",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "{{SITE_URL}}/search.html?q={search_term_string}"
+      },
+      "query-input": "required name=search_term_string"
+    }
+  }
+]
+  </script>
   <meta name="theme-color" content="#0B5D3B">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
@@ -30,7 +78,7 @@
             Bahawalpur · Multan · Lahore and more
           </span>
           <h1 id="hero-title">Trusted local services, <em class="nowrap">one search away.</em></h1>
-          <p class="lead">Electricians, plumbers, AC technicians, tutors and more: every provider is checked by our team before you can book them.</p>
+          <p class="lead">PakServe is a <strong>local services marketplace in Pakistan</strong>: electricians, plumbers, AC technicians, tutors and more. Every provider is checked by our team before you can book them.</p>
           <p class="urdu hero-urdu" lang="ur">بھروسے مند مقامی خدمات، بس ایک تلاش کی دوری پر</p>
 
           <form class="search-card" action="/search.html" method="get" role="search" aria-label="Find a service">
@@ -94,6 +142,159 @@
           <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#wallet"></use></svg></span><div><strong>Pay after the job</strong><span>Directly to the provider</span></div></li>
           <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#star"></use></svg></span><div><strong>Real reviews</strong><span>Only from completed bookings</span></div></li>
         </ul>
+      </div>
+    </section>
+
+    <!-- ================= Section 2: Service categories ================= -->
+    <section class="section categories" id="categories" aria-labelledby="categories-title">
+      <div class="container">
+        <div class="categories-head">
+          <div>
+            <p class="eyebrow">Browse by category</p>
+            <h2 id="categories-title">What do you need <em>help</em> with?</h2>
+            <p class="urdu categories-urdu" lang="ur">آپ کو کس کام میں مدد چاہیے؟</p>
+          </div>
+          <a class="btn btn-primary see-all" href="/search.html">See all services <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+        </div>
+
+        <ul class="cat-grid" data-categories aria-busy="true">
+          <li class="cat-skeleton" aria-hidden="true"></li><li class="cat-skeleton" aria-hidden="true"></li>
+          <li class="cat-skeleton" aria-hidden="true"></li><li class="cat-skeleton" aria-hidden="true"></li>
+          <li class="cat-skeleton" aria-hidden="true"></li><li class="cat-skeleton" aria-hidden="true"></li>
+          <li class="cat-skeleton" aria-hidden="true"></li><li class="cat-skeleton" aria-hidden="true"></li>
+          <li class="cat-skeleton" aria-hidden="true"></li><li class="cat-skeleton" aria-hidden="true"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= Section 3: How it works ================= -->
+    <section class="section how" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="how-head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">Book a trusted helper in <em class="nowrap">3 easy steps</em></h2>
+          <p class="urdu how-urdu" lang="ur">صرف تین آسان مراحل میں قابلِ بھروسہ مدد</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-num" aria-hidden="true">1</span>
+            <div class="step-shot" aria-hidden="true">
+              <div class="shot-search"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg><span>AC repair</span><span class="shot-city"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg>Bahawalpur</span></div>
+              <div class="shot-row"><span class="shot-avatar">BA</span><span class="shot-lines"><b>Bilal A.</b><small><svg class="icon star-fill" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg> 4.8 · from Rs 800</small></span><span class="shot-badge"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg>Approved</span></div>
+              <div class="shot-row dim"><span class="shot-avatar alt">IK</span><span class="shot-lines"><b>Imran K.</b><small><svg class="icon star-fill" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg> 4.6 · from Rs 1,000</small></span><span class="shot-badge"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg>Approved</span></div>
+            </div>
+            <div class="step-body">
+              <h3><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg></span>Search &amp; compare</h3>
+              <p>Pick a service and your city. See approved providers with their prices, ratings and reviews.</p>
+              <p class="urdu step-urdu" lang="ur">سروس اور شہر چنیں، اور موازنہ کریں</p>
+            </div>
+          </li>
+
+          <li class="step reveal">
+            <span class="step-num" aria-hidden="true">2</span>
+            <div class="step-shot" aria-hidden="true">
+              <div class="shot-card">
+                <div class="shot-card-top"><span class="shot-ic"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar"></use></svg></span><span class="shot-lines"><b>Sat, 4:00 PM</b><small>House 12, Model Town</small></span></div>
+                <div class="shot-status"><span class="shot-pill sent"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clock"></use></svg>Request sent</span><svg class="icon shot-arrow" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg><span class="shot-pill ok"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg>Accepted</span></div>
+                <div class="shot-phone"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#phone"></use></svg><span>Phone numbers shared</span></div>
+              </div>
+            </div>
+            <div class="step-body">
+              <h3><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"></use></svg></span>Book a time</h3>
+              <p>Send a request with your date, time and address. When the provider accepts, you both see each other&rsquo;s phone number.</p>
+              <p class="urdu step-urdu" lang="ur">اپنی مرضی کا وقت بُک کریں</p>
+            </div>
+          </li>
+
+          <li class="step reveal">
+            <span class="step-num" aria-hidden="true">3</span>
+            <div class="step-shot" aria-hidden="true">
+              <div class="shot-card">
+                <div class="shot-done"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg><b>Job completed</b></div>
+                <div class="shot-paid"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wallet"></use></svg><span>Paid <b>Rs 2,500</b> in cash</span></div>
+                <div class="shot-stars"><svg class="icon star-fill" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon star-fill" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon star-fill" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon star-fill" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon star-fill" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><span>&ldquo;Great work!&rdquo;</span></div>
+              </div>
+            </div>
+            <div class="step-body">
+              <h3><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#smile"></use></svg></span>Get it done, then pay</h3>
+              <p>The provider does the job. You pay them directly (cash, JazzCash or Easypaisa), then leave an honest review.</p>
+              <p class="urdu step-urdu" lang="ur">کام مکمل ہونے کے بعد ادائیگی کریں</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="how-cta">
+          <a class="btn btn-gold btn-lg" href="/search.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>Find a service now</a>
+          <a class="how-link" href="/register.html?role=provider">Are you a skilled worker? <b>Join as a provider</b><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Section 4: Top providers (real data) ================= -->
+    <section class="section providers" id="providers" aria-labelledby="providers-title">
+      <div class="container">
+        <div class="providers-head">
+          <div>
+            <p class="eyebrow">Meet the people</p>
+            <h2 id="providers-title">Top <em>approved</em> providers</h2>
+            <p class="urdu providers-urdu" lang="ur">ہمارے منظور شدہ ماہرین سے ملیں</p>
+          </div>
+          <div class="city-tabs" role="tablist" aria-label="Show providers in">
+            <button type="button" role="tab" aria-selected="true" data-city="">All cities</button>
+            <button type="button" role="tab" aria-selected="false" data-city="Bahawalpur">Bahawalpur</button>
+            <button type="button" role="tab" aria-selected="false" data-city="Multan">Multan</button>
+            <button type="button" role="tab" aria-selected="false" data-city="Lahore">Lahore</button>
+          </div>
+        </div>
+
+        <ul class="pro-grid" data-providers aria-live="polite" aria-busy="true">
+          <li class="pro-skeleton" aria-hidden="true"></li><li class="pro-skeleton" aria-hidden="true"></li>
+          <li class="pro-skeleton" aria-hidden="true"></li><li class="pro-skeleton" aria-hidden="true"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= Section 5: Become a provider ================= -->
+    <section class="section join" id="become-provider" aria-labelledby="join-title">
+      <div class="container">
+        <div class="join-banner">
+          <div class="join-copy">
+            <p class="eyebrow">For skilled workers</p>
+            <h2 id="join-title">Grow your work with <em>PakServe</em></h2>
+            <p class="urdu join-urdu" lang="ur">اپنے ہنر سے کمائیں، رجسٹریشن بالکل مفت</p>
+            <p class="join-lead">Electrician, plumber, tutor, beautician or any skilled worker? Customers in your city find you and send you booking requests.</p>
+
+            <ul class="join-benefits">
+              <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#sparkles"></use></svg></span><span><b>Free to join</b><small>No sign-up fee</small></span></li>
+              <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wallet"></use></svg></span><span><b>You set your prices</b><small>Add your services and rates</small></span></li>
+              <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg></span><span><b>Choose your cities</b><small>Work where you want</small></span></li>
+              <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#heart-handshake"></use></svg></span><span><b>Paid directly</b><small>Customers pay you after the job</small></span></li>
+            </ul>
+
+            <ol class="join-steps" aria-label="How to join">
+              <li><span>1</span>Sign up</li>
+              <li><span>2</span>Add your profile</li>
+              <li><span>3</span>Get approved</li>
+              <li><span>4</span>Get bookings</li>
+            </ol>
+
+            <div class="join-cta">
+              <a class="btn btn-primary btn-lg" href="/register.html?role=provider"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#briefcase"></use></svg>Join as a provider, free</a>
+              <a class="join-login" href="/login.html">Already a provider? <b>Log in</b><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></a>
+            </div>
+          </div>
+
+          <div class="join-visual" aria-hidden="true">
+            <div class="jv-note"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg><span><b>Profile approved</b><small>You now appear in search</small></span></div>
+            <div class="jv-card">
+              <div class="jv-head"><span class="jv-dot"></span>New booking request<span class="jv-time">just now</span></div>
+              <div class="jv-row"><span class="jv-ic"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cat-ac"></use></svg></span><span><b>AC Installation &amp; Service</b><small><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar"></use></svg>Today, 5:00 PM</small><small><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg>Model Town, Bahawalpur</small></span></div>
+              <div class="jv-actions"><span class="jv-btn ghost">Decline</span><span class="jv-btn"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg>Accept</span></div>
+            </div>
+            <div class="jv-review"><span class="jv-stars"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg></span><span><b>New review</b><small>from a completed booking</small></span></div>
+          </div>
+        </div>
       </div>
     </section>
 

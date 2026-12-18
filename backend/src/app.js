@@ -8,6 +8,7 @@ const express = require('express');
 const helmet = require('helmet');
 
 const apiRoutes = require('./routes');
+const seoRoutes = require('./routes/seo.routes');
 const requestLogger = require('./middleware/requestLogger');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -34,10 +35,13 @@ app.use('/api', notFound);
 // 6. Uploaded images (portfolio photos), e.g. /uploads/portfolio/3f2c….jpg
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), { index: false, dotfiles: 'deny' }));
 
-// 7. The website: files in the frontend folder (Module 6 onward).
+// 7. SEO basics: pages with the site address filled in, robots.txt, sitemap.xml.
+app.use(seoRoutes);
+
+// 8. The website: files in the frontend folder (Module 6 onward).
 app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
 
-// 8. Every error ends here and becomes one clean JSON response.
+// 9. Every error ends here and becomes one clean JSON response.
 app.use(errorHandler);
 
 module.exports = app;

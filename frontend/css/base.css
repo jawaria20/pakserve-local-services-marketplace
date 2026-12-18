@@ -136,7 +136,7 @@ small, .small { font-size: .875rem; }
 
 /* 5. Layout helpers ------------------------------------------------------ */
 .container { width: min(100% - 2.5rem, var(--container)); margin-inline: auto; }
-.section { padding-block: clamp(3.5rem, 7vw, 6rem); }
+.section { padding-block: clamp(2rem, 3.5vw, 3rem); }   /* compact: about 32-48px */
 .section-head { max-width: 680px; margin-bottom: var(--s6); }
 .section-head.center { margin-inline: auto; text-align: center; }
 .grid { display: grid; gap: var(--s5); }

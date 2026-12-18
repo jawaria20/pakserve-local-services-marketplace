@@ -49,3 +49,19 @@ const CATEGORY_ICONS = {
   'Event & Photography Services': 'cat-event'
 };
 export function categoryIcon(name) { return CATEGORY_ICONS[name] || 'briefcase'; }
+
+// Urdu names, shown under the English name for people who read Urdu more easily
+const CATEGORY_URDU = {
+  'Home Repair & Maintenance': 'گھر کی مرمت', 'Electrical Services': 'بجلی کا کام', 'Plumbing': 'پلمبنگ',
+  'AC & Appliance Repair': 'اے سی اور آلات کی مرمت', 'Cleaning Services': 'صفائی', 'Beauty & Personal Care': 'بیوٹی اور گرومنگ',
+  'Education & Tutoring': 'تعلیم اور ٹیوشن', 'IT & Computer Services': 'کمپیوٹر اور آئی ٹی', 'Moving & Transportation': 'سامان کی منتقلی',
+  'Event & Photography Services': 'تقریبات اور فوٹوگرافی'
+};
+export function categoryUrdu(name) { return CATEGORY_URDU[name] || ''; }
+
+// Show the most-needed categories first (the API sorts by name)
+const CATEGORY_ORDER = Object.keys(CATEGORY_ICONS);
+export function sortCategories(list) {
+  const rank = (n) => { const i = CATEGORY_ORDER.indexOf(n); return i < 0 ? 99 : i; };
+  return [...list].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+}
