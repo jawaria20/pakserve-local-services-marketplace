@@ -9,10 +9,11 @@ let uid = 0;
 
 // ---------------------------------------------------------------- City picker
 // Turns <select data-cities> into a button with a styled list. The <select> stays in the form (hidden).
-export function enhanceCityPicker(select) {
-  if (!select || select.dataset.enhanced) return;
+export function enhanceCityPicker(select, opts = {}) {
+  const { label = 'Choose a city', iconName = 'map-pin', firstIsAll = true } = opts;
+  if (!select || select.dataset.enhanced) return { sync() {} };
   select.dataset.enhanced = '1';
-  const id = `city-list-${++uid}`;
+  const id = `picker-list-${++uid}`;
   const field = select.closest('.search-field');
   field.classList.add('has-picker');
 
@@ -28,12 +29,13 @@ export function enhanceCityPicker(select) {
   list.className = 'picker-list';
   list.id = id;
   list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', 'Choose a city');
+  list.setAttribute('aria-label', label);
+  if (firstIsAll) list.classList.add('first-is-all');
   list.tabIndex = -1;
   list.hidden = true;
   list.innerHTML = [...select.options].map((o, i) => `
     <li role="option" id="${id}-${i}" data-index="${i}" aria-selected="${o.selected}">
-      ${icon('map-pin', 'picker-pin')}<span>${esc(o.text)}</span>${icon('check-circle', 'picker-check')}
+      ${icon(iconName, 'picker-pin')}<span>${esc(o.text)}</span>${icon('check-circle', 'picker-check')}
     </li>`).join('');
 
   select.classList.add('visually-hidden');
@@ -102,6 +104,13 @@ export function enhanceCityPicker(select) {
   });
   document.addEventListener('click', (e) => { if (!field.contains(e.target)) close(false); });
   showLabel();
+
+  // Call sync() after changing select.value in code (e.g. the Back button), to update the button and list
+  function sync() {
+    items.forEach((li, n) => li.setAttribute('aria-selected', String(n === select.selectedIndex)));
+    showLabel();
+  }
+  return { sync };
 }
 
 // ---------------------------------------------------------------- Service suggestions
@@ -172,7 +181,10 @@ export function enhanceServiceSuggest(input, parents) {
     if (e.key === 'ArrowDown') { e.preventDefault(); if (panel.hidden) open(); setActive(active + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
     else if (e.key === 'Enter' && !panel.hidden && active >= 0) { e.preventDefault(); choose(options[active]); }
-    else if (e.key === 'Escape') { close(); }
+    else if (e.key === 'Escape') {
+      // A search box clears its text on Esc. When the list is open, Esc should only close the list.
+      if (!panel.hidden) { e.preventDefault(); close(); }
+    }
     else if (e.key === 'Tab') { close(); }
   });
   panel.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the box

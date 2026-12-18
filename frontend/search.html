@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Local Services in Pakistan | PakServe</title>
+  <meta name="description" content="Search approved electricians, plumbers, AC technicians, cleaners, tutors and more in Bahawalpur, Multan, Lahore and across Pakistan. Compare prices and ratings.">
+  <link rel="canonical" href="{{SITE_URL}}/search.html">
+
+  <!-- How the link looks when shared -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PakServe">
+  <meta property="og:locale" content="en_PK">
+  <meta property="og:title" content="Find Local Services in Pakistan | PakServe">
+  <meta property="og:description" content="Search approved electricians, plumbers, AC technicians, cleaners, tutors and more across Pakistan.">
+  <meta property="og:url" content="{{SITE_URL}}/search.html">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/search.css">
+  <script type="module" src="/js/search.js"></script>
+</head>
+<body class="page-search">
+  <div id="site-header"></div>
+
+  <main id="main">
+
+    <!-- ================= Part A1: search band ================= -->
+    <section class="search-band" aria-labelledby="results-title">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/search.html" data-crumb-search>Find services</a></li>
+            <li data-crumb-current hidden></li>
+          </ol>
+        </nav>
+
+        <h1 id="results-title">Find trusted local services</h1>
+        <p class="urdu search-urdu" lang="ur">اپنے شہر میں قابلِ بھروسہ ماہر تلاش کریں</p>
+
+        <form class="search-card" action="/search.html" method="get" role="search" aria-label="Search services" data-search-form>
+          <label class="search-field">
+            <span class="visually-hidden">What service do you need?</span>
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>
+            <input class="search-input" type="search" name="q" placeholder="Service, e.g. AC repair" autocomplete="off" maxlength="100">
+          </label>
+          <label class="search-field search-city">
+            <span class="visually-hidden">City</span>
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg>
+            <select class="search-select" name="city" data-cities>
+              <option value="">All cities</option>
+              <option>Bahawalpur</option><option>Multan</option><option>Lahore</option><option>Karachi</option>
+              <option>Islamabad</option><option>Rawalpindi</option><option>Faisalabad</option>
+              <option>Rahim Yar Khan</option><option>Bahawalnagar</option><option>Lodhran</option>
+            </select>
+          </label>
+          <input type="hidden" name="category" value="">
+          <button class="btn btn-primary btn-lg search-button" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>Search
+          </button>
+        </form>
+
+        <div class="cat-chips" role="group" aria-label="Filter by category" data-cat-chips>
+          <!-- filled in by js/search.js from the real categories -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Part A2: results ================= -->
+    <section class="results" aria-label="Search results">
+      <div class="container">
+        <!-- Part B: count, sort, active filters -->
+        <div class="results-bar">
+          <p class="results-count" aria-live="polite" data-results-count>Searching…</p>
+          <div class="sort-wrap">
+            <span class="sort-label" aria-hidden="true">Sort by</span>
+            <label class="search-field sort-field">
+              <span class="visually-hidden">Sort results by</span>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#filter"></use></svg>
+              <select class="search-select" name="sort" data-sort>
+                <option value="rating">Top rated</option>
+                <option value="experience">Most experienced</option>
+                <option value="price_low">Lowest price</option>
+                <option value="newest">Newest</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="active-filters" data-active-filters hidden></div>
+
+        <ul class="results-grid" data-results aria-busy="true">
+          <li class="pro-skeleton" aria-hidden="true"></li><li class="pro-skeleton" aria-hidden="true"></li>
+          <li class="pro-skeleton" aria-hidden="true"></li><li class="pro-skeleton" aria-hidden="true"></li>
+          <li class="pro-skeleton" aria-hidden="true"></li><li class="pro-skeleton" aria-hidden="true"></li>
+        </ul>
+
+        <!-- Part B: pages -->
+        <nav class="pagination" aria-label="Result pages" data-pagination hidden></nav>
+
+        <noscript>
+          <p class="alert alert-info">Please turn on JavaScript to see search results.</p>
+        </noscript>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>
