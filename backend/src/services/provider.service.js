@@ -12,6 +12,9 @@ const { saveImage, removeImage } = require('../middleware/upload');
 const MAX_CATEGORIES = 10;
 const MAX_LISTINGS = 20;
 const MAX_PHOTOS = 10; // D3: enforced here, not in the database
+const MAX_SHOP_PHOTOS = 3;
+const LANGUAGES = ['Urdu', 'English', 'Punjabi', 'Saraiki', 'Sindhi', 'Pashto', 'Balochi'];
+const { normalise } = require('../utils/hours');
 
 const fieldError = (field, message) =>
   new AppError(400, 'VALIDATION_ERROR', 'Some fields need attention.', { [field]: message });
@@ -38,7 +41,9 @@ async function getProfile(providerId) {
   const [[profile]] = await pool.query(
     `SELECT pp.provider_id, u.full_name, u.email, u.phone, u.city, pp.cnic, pp.experience_years,
             pp.description, pp.availability, pp.status, pp.rejection_reason, pp.reviewed_at,
-            pp.avg_rating, pp.review_count, pp.created_at
+            pp.avg_rating, pp.review_count, pp.created_at, u.profile_photo,
+            pp.show_online, pp.service_mode, pp.has_shop, pp.shop_name, pp.shop_area, pp.visit_fee,
+            pp.warranty_days, pp.emergency_service, pp.languages, pp.other_skills, pp.price_negotiable
      FROM provider_profiles pp JOIN users u ON u.user_id = pp.user_id
      WHERE pp.provider_id = ?`, [providerId]);
 
@@ -57,18 +62,143 @@ async function getProfile(providerId) {
   profile.listings = await listListings(providerId);
   profile.portfolio = await listPhotos(providerId);
   profile.avg_rating = Number(profile.avg_rating);
+  profile.photo_url = profile.profile_photo ? `/uploads/${profile.profile_photo}` : null;
+  delete profile.profile_photo;
+  for (const f of ['show_online', 'has_shop', 'emergency_service', 'price_negotiable']) profile[f] = Boolean(profile[f]);
+  profile.visit_fee = profile.visit_fee === null ? null : Number(profile.visit_fee);
+  profile.languages = profile.languages ? profile.languages.split(',') : [];
+  profile.hours = await getHours(providerId);
+  profile.skills = await getSkills(providerId);
+  profile.completeness = completeness(profile);
   return profile;
+}
+
+// --- Profile completeness: what is still missing before customers see a full profile ---
+// (Approval by the admin does not depend on this; it guides the provider.)
+function completeness(p) {
+  const steps = [
+    { key: 'photo', label: 'Add your photo', done: Boolean(p.photo_url) },
+    { key: 'about', label: 'Write about your work (at least 30 characters)', done: (p.description || '').trim().length >= 30 },
+    { key: 'services', label: 'Choose your services', done: p.categories.length > 0 },
+    { key: 'skills', label: 'Tick the skills you have', done: p.skills.length > 0 || Boolean(p.other_skills) },
+    { key: 'areas', label: 'Choose the cities you work in', done: p.service_areas.length > 0 },
+    { key: 'prices', label: 'Add at least one service with a price range', done: p.listings.some(l => l.is_active) },
+    { key: 'hours', label: 'Set your working hours', done: p.hours.length > 0 },
+    { key: 'languages', label: 'Choose the languages you speak', done: p.languages.length > 0 },
+    { key: 'work_photos', label: 'Upload photos of your work', done: p.portfolio.some(x => x.photo_type === 'work') }
+  ];
+  if (p.has_shop) steps.push({ key: 'shop_photos', label: 'Upload photos of your shop', done: p.portfolio.some(x => x.photo_type === 'shop') });
+  const done = steps.filter(x => x.done).length;
+  return { percent: Math.round((done / steps.length) * 100), missing: steps.filter(x => !x.done).map(({ key, label }) => ({ key, label })) };
+}
+
+// --- Weekly hours (1 = Monday ... 7 = Sunday; a missing day = day off) ---
+async function getHours(providerId, conn = pool) {
+  const [rows] = await conn.query(
+    'SELECT day_of_week, open_time, close_time FROM provider_hours WHERE provider_id = ? ORDER BY day_of_week', [providerId]);
+  return normalise(rows);
+}
+
+async function setHours(providerId, hours) {
+  const days = new Set();
+  for (const h of hours) {
+    if (days.has(h.day)) throw fieldError('hours', `Day ${h.day} appears twice.`);
+    days.add(h.day);
+    if (h.open >= h.close) throw fieldError('hours', 'Closing time must be after opening time.');
+  }
+  await inTransaction(async (conn) => {
+    await conn.query('DELETE FROM provider_hours WHERE provider_id = ?', [providerId]);
+    if (hours.length) {
+      await conn.query('INSERT INTO provider_hours (provider_id, day_of_week, open_time, close_time) VALUES ?',
+        [hours.map(h => [providerId, h.day, h.open, h.close])]);
+    }
+  });
+  return getHours(providerId);
+}
+
+// --- Skills: only from the main categories of the provider's chosen services ---
+async function getSkills(providerId, conn = pool) {
+  const [rows] = await conn.query(
+    `SELECT cs.skill_id, cs.name, cs.category_id FROM provider_skills ps
+     JOIN category_skills cs ON cs.skill_id = ps.skill_id
+     WHERE ps.provider_id = ? ORDER BY cs.category_id, cs.sort_order`, [providerId]);
+  return rows;
+}
+
+async function setSkills(providerId, skillIds) {
+  const ids = [...new Set(skillIds)];
+  return inTransaction(async (conn) => {
+    if (ids.length) {
+      const [allowed] = await conn.query(
+        `SELECT cs.skill_id FROM category_skills cs
+         WHERE cs.skill_id IN (?) AND cs.category_id IN (
+           SELECT c.parent_id FROM provider_categories pc JOIN categories c ON c.category_id = pc.category_id
+           WHERE pc.provider_id = ?)`, [ids, providerId]);
+      if (allowed.length !== ids.length) {
+        throw fieldError('skill_ids', 'Choose skills that belong to your services. Set your services first.');
+      }
+    }
+    await conn.query('DELETE FROM provider_skills WHERE provider_id = ?', [providerId]);
+    if (ids.length) await conn.query('INSERT INTO provider_skills (provider_id, skill_id) VALUES ?', [ids.map(id => [providerId, id])]);
+    return getSkills(providerId, conn);
+  });
+}
+
+// --- Profile photo (the provider's own face; stored on the user) ---
+async function setProfilePhoto(providerId, file) {
+  const filePath = saveImage(file);
+  try {
+    const old = await inTransaction(async (conn) => {
+      const [[row]] = await conn.query(
+        `SELECT u.user_id, u.profile_photo FROM users u JOIN provider_profiles pp ON pp.user_id = u.user_id
+         WHERE pp.provider_id = ? FOR UPDATE`, [providerId]);
+      await conn.query('UPDATE users SET profile_photo = ? WHERE user_id = ?', [filePath, row.user_id]);
+      return row.profile_photo;
+    });
+    if (old) removeImage(old);
+    return { photo_url: `/uploads/${filePath}` };
+  } catch (err) {
+    removeImage(filePath);
+    throw err;
+  }
+}
+
+async function removeProfilePhoto(providerId) {
+  const [[row]] = await pool.query(
+    'SELECT u.user_id, u.profile_photo FROM users u JOIN provider_profiles pp ON pp.user_id = u.user_id WHERE pp.provider_id = ?', [providerId]);
+  if (!row.profile_photo) throw new AppError(404, 'NOT_FOUND', 'You have no profile photo.');
+  await pool.query('UPDATE users SET profile_photo = NULL WHERE user_id = ?', [row.user_id]);
+  removeImage(row.profile_photo);
 }
 
 // Only these fields can be changed here. CNIC and status cannot:
 // identity changes go through support, status through the admin.
+const PROFILE_FIELDS = ['experience_years', 'description', 'availability', 'show_online', 'service_mode', 'has_shop',
+  'shop_name', 'shop_area', 'visit_fee', 'warranty_days', 'emergency_service', 'languages', 'other_skills', 'price_negotiable'];
+
 async function updateProfile(providerId, changes) {
-  const fields = ['experience_years', 'description', 'availability'].filter(f => changes[f] !== undefined);
-  if (fields.length) {
-    await pool.query(
-      `UPDATE provider_profiles SET ${fields.map(f => `${f} = ?`).join(', ')} WHERE provider_id = ?`,
-      [...fields.map(f => changes[f] === '' ? null : changes[f]), providerId]);
+  const c = { ...changes };
+  if (Array.isArray(c.languages)) c.languages = [...new Set(c.languages)].join(',');
+  for (const f of ['description', 'availability', 'shop_name', 'shop_area', 'other_skills', 'languages']) {
+    if (c[f] === '') c[f] = null;
   }
+
+  await inTransaction(async (conn) => {
+    const [[now]] = await conn.query(
+      'SELECT has_shop, service_mode FROM provider_profiles WHERE provider_id = ? FOR UPDATE', [providerId]);
+    const hasShop = c.has_shop !== undefined ? c.has_shop : Boolean(now.has_shop);
+    // No shop: the shop name and area are cleared, and work is at the customer's home
+    if (!hasShop) {
+      if ((c.shop_name || c.shop_area)) throw fieldError('has_shop', 'Turn on "I have a shop" to add a shop name or area.');
+      if (c.service_mode && c.service_mode !== 'home') throw fieldError('service_mode', 'Without a shop you can only work at the customer\'s home.');
+      c.shop_name = null; c.shop_area = null; c.service_mode = 'home';
+    }
+    const fields = PROFILE_FIELDS.filter(f => c[f] !== undefined);
+    if (fields.length) {
+      await conn.query(`UPDATE provider_profiles SET ${fields.map(f => `${f} = ?`).join(', ')} WHERE provider_id = ?`,
+        [...fields.map(f => c[f]), providerId]);
+    }
+  });
   return getProfile(providerId);
 }
 
@@ -191,12 +321,12 @@ async function updateListing(providerId, listingId, changes) {
 
 async function listPhotos(providerId) {
   const [rows] = await pool.query(
-    'SELECT image_id, file_path, caption, created_at FROM provider_portfolio WHERE provider_id = ? ORDER BY created_at, image_id',
+    'SELECT image_id, file_path, caption, photo_type, created_at FROM provider_portfolio WHERE provider_id = ? ORDER BY created_at, image_id',
     [providerId]);
   return rows.map(r => ({ ...r, url: `/uploads/${r.file_path}` }));
 }
 
-async function addPhoto(providerId, file, caption) {
+async function addPhoto(providerId, file, caption, photoType = 'work') {
   const filePath = saveImage(file); // checks the real file type first
   try {
     return await inTransaction(async (conn) => {
@@ -207,10 +337,19 @@ async function addPhoto(providerId, file, caption) {
       if (count.n >= MAX_PHOTOS) {
         throw new AppError(409, 'LIMIT_REACHED', `You can upload up to ${MAX_PHOTOS} portfolio photos. Delete one first.`);
       }
+      if (photoType === 'shop') {
+        const [[p]] = await conn.query('SELECT has_shop FROM provider_profiles WHERE provider_id = ?', [providerId]);
+        if (!p.has_shop) throw fieldError('photo_type', 'Turn on "I have a shop" before adding shop photos.');
+        const [[shop]] = await conn.query(
+          "SELECT COUNT(*) AS n FROM provider_portfolio WHERE provider_id = ? AND photo_type = 'shop'", [providerId]);
+        if (shop.n >= MAX_SHOP_PHOTOS) {
+          throw new AppError(409, 'LIMIT_REACHED', `You can upload up to ${MAX_SHOP_PHOTOS} shop photos. Delete one first.`);
+        }
+      }
       const [result] = await conn.query(
-        'INSERT INTO provider_portfolio (provider_id, file_path, caption) VALUES (?, ?, ?)',
-        [providerId, filePath, caption || null]);
-      return { image_id: result.insertId, file_path: filePath, caption: caption || null, url: `/uploads/${filePath}` };
+        'INSERT INTO provider_portfolio (provider_id, file_path, caption, photo_type) VALUES (?, ?, ?, ?)',
+        [providerId, filePath, caption || null, photoType]);
+      return { image_id: result.insertId, file_path: filePath, caption: caption || null, photo_type: photoType, url: `/uploads/${filePath}` };
     });
   } catch (err) {
     removeImage(filePath); // the database refused, so do not keep the file
@@ -229,5 +368,6 @@ async function deletePhoto(providerId, imageId) {
 module.exports = {
   getProfile, updateProfile, resubmit, setCategories, setServiceAreas,
   listListings, createListing, updateListing, listPhotos, addPhoto, deletePhoto,
-  MAX_PHOTOS
+  setHours, setSkills, setProfilePhoto, removeProfilePhoto, completeness,
+  MAX_PHOTOS, MAX_SHOP_PHOTOS, LANGUAGES
 };

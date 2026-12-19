@@ -20,5 +20,6 @@ function limiter(windowMinutes, max) {
 module.exports = {
   loginLimiter: limiter(15, 10),    // 10 login attempts per 15 minutes
   registerLimiter: limiter(60, 10), // 10 registrations per hour
-  emailLimiter: limiter(15, 5)      // 5 verification/reset emails per 15 minutes
+  emailLimiter: limiter(15, 5),     // 5 verification/reset emails per 15 minutes
+  reportLimiter: limiter(60, 10)    // 10 profile reports per hour
 };

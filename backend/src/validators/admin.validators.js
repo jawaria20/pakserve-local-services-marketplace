@@ -29,9 +29,14 @@ const reason = (required) => {
     .isLength({ min: 10, max: 255 }).withMessage('The reason must be 10 to 255 characters');
 };
 
+const listReports = [query('status').optional({ values: 'falsy' }).isIn(['open', 'resolved']).withMessage('status must be open or resolved')];
+const resolveReport = [
+  param('id').isInt({ min: 1 }).withMessage('Report id must be a positive number').toInt(),
+  body('note').optional({ values: 'null' }).isString().trim().isLength({ max: 200 }).withMessage('Note must be at most 200 characters')
+];
+
 module.exports = {
   id, listProviders, listUsers,
   reject: [...id, reason(true)],
   suspend: [...id, reason(true)],
-  reactivate: [...id, reason(false)]
-};
+  reactivate: [...id, reason(false)], listReports, resolveReport };

@@ -152,4 +152,19 @@ async function update(adminId, id, changes) {
   }
 }
 
-module.exports = { listPublic, getPublic, listAll, create, update };
+// Ready-made skills, grouped by main category (for the provider's tick-boxes)
+async function listSkills(categoryId) {
+  const [rows] = await pool.query(
+    `SELECT cs.skill_id, cs.name, c.category_id, c.name AS category_name
+     FROM category_skills cs JOIN categories c ON c.category_id = cs.category_id
+     WHERE c.is_active = TRUE ${categoryId ? 'AND c.category_id = ?' : ''}
+     ORDER BY c.name, cs.sort_order`, categoryId ? [categoryId] : []);
+  const groups = new Map();
+  for (const r of rows) {
+    if (!groups.has(r.category_id)) groups.set(r.category_id, { category_id: r.category_id, name: r.category_name, skills: [] });
+    groups.get(r.category_id).skills.push({ skill_id: r.skill_id, name: r.name });
+  }
+  return [...groups.values()];
+}
+
+module.exports = { listPublic, getPublic, listAll, create, update, listSkills };

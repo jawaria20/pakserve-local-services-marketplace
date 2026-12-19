@@ -21,6 +21,11 @@ router.post('/profile/resubmit',   c.resubmit);
 
 router.put('/categories',          rules.setCategories, validate, c.setCategories);
 router.put('/service-areas',       rules.setServiceAreas, validate, c.setServiceAreas);
+router.put('/hours',               rules.setHours, validate, c.setHours);
+router.put('/skills',              rules.setSkills, validate, c.setSkills);
+
+router.post('/photo',              singleImage, c.setProfilePhoto);       // the provider's own photo
+router.delete('/photo',            c.removeProfilePhoto);
 
 router.get('/listings',            c.listListings);
 router.post('/listings',           rules.createListing, validate, c.createListing);

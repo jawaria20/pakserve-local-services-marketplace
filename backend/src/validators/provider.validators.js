@@ -15,13 +15,43 @@ const price = (field, optional) => {
     .toInt();
 };
 
+const LANGUAGES = ['Urdu', 'English', 'Punjabi', 'Saraiki', 'Sindhi', 'Pashto', 'Balochi'];
+const PROFILE_KEYS = ['experience_years', 'description', 'availability', 'show_online', 'service_mode', 'has_shop',
+  'shop_name', 'shop_area', 'visit_fee', 'warranty_days', 'emergency_service', 'languages', 'other_skills', 'price_negotiable'];
+const yesNo = (field) => body(field).optional().isBoolean({ strict: true }).withMessage(`${field} must be true or false`);
+
 const updateProfile = [
   body('experience_years').optional().isInt({ min: 0, max: 60 })
     .withMessage('Experience must be a whole number from 0 to 60').toInt(),
   optionalText('description', 2000, 'Description'),
   optionalText('availability', 255, 'Availability'),
-  body().custom(b => ['experience_years', 'description', 'availability'].some(k => b && b[k] !== undefined))
-    .withMessage('Send at least one of: experience_years, description, availability')
+  yesNo('show_online'), yesNo('has_shop'), yesNo('emergency_service'), yesNo('price_negotiable'),
+  body('service_mode').optional().isIn(['home', 'shop', 'both']).withMessage('Choose home visits, at my shop, or both'),
+  optionalText('shop_name', 100, 'Shop name'),
+  optionalText('shop_area', 150, 'Shop area'),
+  body('visit_fee').optional({ values: 'null' }).isInt({ min: 0, max: 100000 })
+    .withMessage('Visit fee must be 0 to 100,000 rupees (0 means a free visit)').toInt(),
+  body('warranty_days').optional({ values: 'null' }).isInt({ min: 0, max: 365 })
+    .withMessage('Warranty must be 0 to 365 days').toInt(),
+  body('languages').optional().isArray({ max: LANGUAGES.length }).withMessage('Languages must be a list'),
+  body('languages.*').isIn(LANGUAGES).withMessage(`Choose languages from: ${LANGUAGES.join(', ')}`),
+  optionalText('other_skills', 255, 'Other skills'),
+  body().custom(b => PROFILE_KEYS.some(k => b && b[k] !== undefined))
+    .withMessage('Send at least one profile field to change')
+];
+
+// Weekly hours: [{ day: 1-7, open: "09:00", close: "20:00" }], an empty list = no hours set
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const setHours = [
+  body('hours').isArray({ max: 7 }).withMessage('Send up to 7 days of hours'),
+  body('hours.*.day').isInt({ min: 1, max: 7 }).withMessage('Day must be 1 (Monday) to 7 (Sunday)').toInt(),
+  body('hours.*.open').matches(TIME).withMessage('Opening time must look like 09:00'),
+  body('hours.*.close').matches(TIME).withMessage('Closing time must look like 20:00')
+];
+
+const setSkills = [
+  body('skill_ids').isArray({ max: 40 }).withMessage('Choose up to 40 skills'),
+  body('skill_ids.*').isInt({ min: 1 }).withMessage('Each skill must be a skill id').toInt()
 ];
 
 const setCategories = [
@@ -60,8 +90,12 @@ const updateListing = [
 ];
 
 const photoId = [param('id').isInt({ min: 1 }).withMessage('Photo id must be a positive number').toInt()];
-const photoCaption = [optionalText('caption', 150, 'Caption')];
+const photoCaption = [
+  optionalText('caption', 150, 'Caption'),
+  body('photo_type').optional().isIn(['work', 'shop']).withMessage('Photo type must be work or shop')
+];
 
 module.exports = {
-  updateProfile, setCategories, setServiceAreas, listingId, createListing, updateListing, photoId, photoCaption
+  updateProfile, setCategories, setServiceAreas, listingId, createListing, updateListing, photoId, photoCaption,
+  setHours, setSkills, LANGUAGES
 };

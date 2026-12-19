@@ -4,7 +4,7 @@
 
 import { esc, icon, initials, rupees, categoryIcon } from './ui.js';
 
-const AVATAR_COLOURS = ['#0B5D3B', '#B45309', '#2563EB', '#7C3AED', '#DB2777', '#0891B2', '#DC2626', '#4F46E5'];
+export const AVATAR_COLOURS = ['#0B5D3B', '#B45309', '#2563EB', '#7C3AED', '#DB2777', '#0891B2', '#DC2626', '#4F46E5'];
 
 export function stars(avg) {
   const full = Math.round(avg);

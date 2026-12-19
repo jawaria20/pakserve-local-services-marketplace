@@ -150,3 +150,11 @@
 [data-icon="cat-it"]        { --c1: #38BDF8; --c2: #0369A1; }
 [data-icon="cat-moving"]    { --c1: #F87171; --c2: #DC2626; }
 [data-icon="cat-event"]     { --c1: #E879F9; --c2: #A21CAF; }
+
+/* ---------- Breadcrumb (search and provider pages) ---------- */
+.breadcrumb ol { list-style: none; margin: 0 0 var(--s3); padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .86rem; }
+.breadcrumb li { display: inline-flex; align-items: center; gap: 6px; color: #55513F; }
+.breadcrumb li + li::before { content: "›"; color: #B8901A; font-weight: 700; }
+.breadcrumb a { color: var(--emerald-700); text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.breadcrumb [aria-current] { color: #3D4A42; max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

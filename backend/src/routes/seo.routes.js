@@ -25,6 +25,15 @@ const PUBLIC_PAGES = [
 const exists = (file) => fs.access(path.join(FRONTEND, file)).then(() => true, () => false);
 const xmlEscape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// 0. One address per page: /INDEX.HTML or /Search.html redirect to the lowercase address.
+//    (Windows ignores capital letters in file names and Linux does not; this makes both behave the same,
+//    and search engines see a single address for each page.)
+router.get(/\.html$/i, (req, res, next) => {
+  if (req.path === req.path.toLowerCase()) return next();
+  const query = req.originalUrl.slice(req.originalUrl.indexOf('?') >= 0 ? req.originalUrl.indexOf('?') : req.originalUrl.length);
+  res.redirect(301, req.path.toLowerCase() + query);
+});
+
 // 1. Website pages: "/" or "/some-page.html" (letters, digits and dashes only, so no "../" tricks)
 router.get(/^\/(?:[a-z0-9-]+\.html)?$/, async (req, res, next) => {
   const file = req.path === '/' ? 'index.html' : req.path.slice(1);

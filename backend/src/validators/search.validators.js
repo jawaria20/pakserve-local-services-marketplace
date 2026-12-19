@@ -1,7 +1,7 @@
 // backend/src/validators/search.validators.js
 // Rules for search addresses (values come from the URL: ?city=...&page=2)
 
-const { query, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
 const { CITIES } = require('../config/cities');
 const { SORTS } = require('../services/search.service');
 
@@ -18,4 +18,13 @@ const search = [
 
 const providerId = [param('id').isInt({ min: 1 }).withMessage('Provider id must be a positive number').toInt()];
 
-module.exports = { search, providerId };
+const REPORT_REASONS = ['fake_profile', 'wrong_information', 'rude_or_unsafe', 'spam', 'other'];
+const report = [
+  param('id').isInt({ min: 1 }).withMessage('Provider id must be a positive number').toInt(),
+  body('reason').isIn(REPORT_REASONS).withMessage(`Choose a reason: ${REPORT_REASONS.join(', ')}`),
+  body('details').optional({ values: 'null' }).isString().trim()
+    .isLength({ max: 500 }).withMessage('Details must be at most 500 characters')
+];
+const skills = [query('category_id').optional().isInt({ min: 1 }).withMessage('category_id must be a positive number').toInt()];
+
+module.exports = { search, providerId, report, skills };

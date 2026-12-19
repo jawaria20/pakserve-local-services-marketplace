@@ -44,7 +44,24 @@ async function updateListing(req, res) {
 async function listPhotos(req, res) { sendSuccess(res, await provider.listPhotos(id(req))); }
 
 async function addPhoto(req, res) {
-  sendSuccess(res, await provider.addPhoto(id(req), req.file, req.body.caption), 201, 'Photo added.');
+  sendSuccess(res, await provider.addPhoto(id(req), req.file, req.body.caption, req.body.photo_type || 'work'), 201, 'Photo added.');
+}
+
+async function setHours(req, res) {
+  sendSuccess(res, await provider.setHours(id(req), req.body.hours), 200, 'Working hours saved.');
+}
+
+async function setSkills(req, res) {
+  sendSuccess(res, await provider.setSkills(id(req), req.body.skill_ids), 200, 'Skills saved.');
+}
+
+async function setProfilePhoto(req, res) {
+  sendSuccess(res, await provider.setProfilePhoto(id(req), req.file), 200, 'Profile photo saved.');
+}
+
+async function removeProfilePhoto(req, res) {
+  await provider.removeProfilePhoto(id(req));
+  sendSuccess(res, { photo_url: null }, 200, 'Profile photo removed.');
 }
 
 async function deletePhoto(req, res) {
@@ -54,5 +71,6 @@ async function deletePhoto(req, res) {
 
 module.exports = {
   getProfile, updateProfile, resubmit, setCategories, setServiceAreas,
-  listListings, createListing, updateListing, listPhotos, addPhoto, deletePhoto
+  listListings, createListing, updateListing, listPhotos, addPhoto, deletePhoto,
+  setHours, setSkills, setProfilePhoto, removeProfilePhoto
 };

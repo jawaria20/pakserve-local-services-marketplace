@@ -120,3 +120,26 @@ DROP DATABASE pakserve_db;
 
 Then repeat setup steps 2, 4, 5 and 8. The `pakserve_app` user and its rights stay in MySQL,
 so step 3 is not needed again.
+
+## Migrations (changes after the first version)
+
+`schema.sql` is the first version of the database (version 001) and is not edited.
+Later changes are added as numbered files in `database/migrations/`, which only
+ADD tables, columns and rules:
+
+| File | What it adds |
+|---|---|
+| `002_provider_profile_v2.sql` | Online status (`users.last_seen_at`), provider shop / visit fee / warranty / emergency / languages / skills, shop photos (`photo_type`), booking budget, and 4 new tables: `provider_hours`, `category_skills` (82 skills seeded), `provider_skills`, `profile_reports`. Also gives the app user its permissions on the new tables. |
+
+**To apply them** (once, on an existing database):
+
+1. Take a backup first (MySQL Workbench: Server > Data Export > `pakserve_db` > Export to Self-Contained File).
+2. `cd backend` then `npm run db:migrate`
+3. Type the MySQL admin user (press Enter for `root`) and its password. The password is not shown or saved.
+
+Running it again is safe: finished files are recorded in the table `schema_migrations` and skipped.
+
+**Demo details** for the fictional demo providers (hours, skills, shop, languages):
+`npm run seed:demo-extras` (safe to run again; refuses when `NODE_ENV=production`).
+
+For a brand-new database: run `schema.sql`, `seed.sql`, then `npm run db:migrate`, `npm run seed:demo` and `npm run seed:demo-extras`.

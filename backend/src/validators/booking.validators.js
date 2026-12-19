@@ -41,7 +41,10 @@ const create = [
   body('service_address').isString().withMessage('Enter the address').trim()
     .isLength({ min: 10, max: 255 }).withMessage('Address must be 10 to 255 characters'),
   body('job_description').optional({ values: 'null' }).isString().trim()
-    .isLength({ max: 1000 }).withMessage('Job details must be at most 1000 characters')
+    .isLength({ max: 1000 }).withMessage('Job details must be at most 1000 characters'),
+  // Optional: the price is agreed with the provider; the customer may say their budget
+  body('budget').optional({ values: 'null' }).isInt({ min: 0, max: 10000000 })
+    .withMessage('Budget must be a whole number of rupees (0 to 10,000,000)').toInt()
 ];
 
 const optionalReason = body('reason').optional({ values: 'falsy' }).isString().trim()

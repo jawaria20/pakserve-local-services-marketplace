@@ -39,7 +39,7 @@ async function inTransaction(fn) {
 // One query used by every "show booking" path. Phone numbers of the
 // other side appear only once the provider has accepted.
 const BOOKING_SELECT = `
-  SELECT b.booking_id, b.status, b.preferred_datetime, b.service_address, b.job_description,
+  SELECT b.booking_id, b.status, b.preferred_datetime, b.service_address, b.job_description, b.budget,
          b.cancelled_by, b.cancel_reason, b.created_at, b.updated_at,
          sl.listing_id, sl.title AS listing_title, sl.price_min, sl.price_max, c.name AS category_name,
          pp.provider_id, pu.full_name AS provider_name, pu.phone AS provider_phone,
@@ -61,6 +61,7 @@ function shape(row) {
     preferred_datetime: row.preferred_datetime,
     service_address: row.service_address,
     job_description: row.job_description,
+    budget: row.budget === null ? null : Number(row.budget),
     cancelled_by: row.cancelled_by,
     cancel_reason: row.cancel_reason,
     created_at: row.created_at,
@@ -76,7 +77,7 @@ function shape(row) {
 
 // --- Consumer -----------------------------------------------------------------
 
-async function create(consumerId, { listing_id, preferred_datetime, service_address, job_description }) {
+async function create(consumerId, { listing_id, preferred_datetime, service_address, job_description, budget }) {
   return inTransaction(async (conn) => {
     // The listing must be bookable: active, in an active category, and
     // its provider approved, active and verified (same rule as search)
@@ -103,9 +104,9 @@ async function create(consumerId, { listing_id, preferred_datetime, service_addr
     }
 
     const [result] = await conn.query(
-      `INSERT INTO bookings (consumer_id, listing_id, provider_id, preferred_datetime, service_address, job_description)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [consumerId, listing_id, listing.provider_id, preferred_datetime, service_address, job_description || null]);
+      `INSERT INTO bookings (consumer_id, listing_id, provider_id, preferred_datetime, service_address, job_description, budget)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [consumerId, listing_id, listing.provider_id, preferred_datetime, service_address, job_description || null, budget ?? null]);
 
     await notifyUser(conn, { userId: listing.provider_user_id, type: 'booking_status', bookingId: result.insertId,
       message: `New booking request for "${listing.title}".`.slice(0, 255) });

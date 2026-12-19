@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Title, description and canonical link are replaced with the provider's own by js/provider.js -->
+  <title>Service provider | PakServe</title>
+  <meta name="description" content="See this approved provider's services, prices, work photos and reviews on PakServe, and book online. Pay the provider directly after the job.">
+  <link rel="canonical" href="{{SITE_URL}}/provider.html">
+
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="PakServe">
+  <meta property="og:locale" content="en_PK">
+  <meta property="og:title" content="Approved service provider | PakServe">
+  <meta property="og:description" content="Services, prices, work photos and reviews. Book online and pay after the job.">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/provider.css">
+  <script type="module" src="/js/provider.js"></script>
+</head>
+<body class="page-provider">
+  <div id="site-header"></div>
+
+  <main id="main">
+
+    <!-- ================= Section 1: profile header + about ================= -->
+    <section class="profile-band" aria-labelledby="provider-name">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/search.html">Find services</a></li>
+            <li data-crumb-category hidden></li>
+            <li data-crumb-name aria-current="page">Provider</li>
+          </ol>
+        </nav>
+
+        <!-- Shown while loading -->
+        <div class="profile-layout" data-profile-loading aria-busy="true">
+          <div class="profile-card skeleton-card" aria-hidden="true"></div>
+          <div class="book-card skeleton-card" aria-hidden="true"></div>
+          <p class="visually-hidden" role="status">Loading the provider's profile…</p>
+        </div>
+
+        <!-- Filled in by js/provider.js -->
+        <div class="profile-layout" data-profile hidden>
+          <article class="profile-card">
+            <div class="pc-top">
+              <div class="pc-avatar-wrap" data-avatar></div>
+              <div class="pc-id">
+                <div class="pc-badges">
+                  <span class="pro-approved"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg>Approved</span>
+                  <span class="pro-demo" data-demo hidden title="Sample data for the demo">Demo</span>
+                </div>
+                <h1 id="provider-name" data-name>Provider</h1>
+                <p class="pc-service" data-service></p>
+                <p class="pc-rating" data-rating></p>
+              </div>
+            </div>
+
+            <ul class="pc-facts" data-facts></ul>
+
+            <div class="pc-about">
+              <h2>About</h2>
+              <p data-about></p>
+              <ul class="pc-tags" data-tags aria-label="Services offered"></ul>
+            </div>
+          </article>
+
+          <aside class="book-card" aria-label="Book this provider">
+            <p class="bc-from" data-from></p>
+            <a class="btn btn-primary btn-lg bc-btn" href="#book" data-book-btn>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"></use></svg>Book now
+            </a>
+            <p class="bc-note">Free to book. You choose the date and time.</p>
+            <ul class="bc-promises">
+              <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg><span><b>Approved by PakServe</b>Our team checked this profile</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#phone"></use></svg><span><b>Phone number shared</b>after the provider accepts</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wallet"></use></svg><span><b>Pay after the job</b>directly to the provider</span></li>
+            </ul>
+          </aside>
+        </div>
+
+        <!-- Shown when the provider does not exist or is not public -->
+        <div class="profile-missing" data-profile-missing hidden>
+          <span class="pm-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#users"></use></svg></span>
+          <h1 data-missing-title>Provider not found</h1>
+          <p data-missing-text>This profile is not available. The link may be old, or the provider is not taking bookings right now.</p>
+          <div class="pm-actions">
+            <a class="btn btn-primary" href="/search.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>Find other providers</a>
+            <button type="button" class="btn btn-outline" data-retry hidden>Try again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next sections: 2 services and prices, 3 work photos, 4 reviews, 5 booking (id="book") -->
+
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

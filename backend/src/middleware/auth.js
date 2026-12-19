@@ -49,7 +49,17 @@ async function requireAuth(req, res, next) {
 
   delete user.password_hash; // never pass the hash further
   req.user = user;
+  touchLastSeen(user.user_id);
   next();
+}
+
+// "Online": remember when this user last used the app. At most one write per
+// minute per user, and never slows down or breaks the request if it fails.
+function touchLastSeen(userId) {
+  pool.query(
+    'UPDATE users SET last_seen_at = NOW() WHERE user_id = ? AND (last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL 60 SECOND)',
+    [userId]
+  ).catch(() => {});
 }
 
 function requireRole(...roles) {

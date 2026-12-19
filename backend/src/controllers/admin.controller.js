@@ -1,6 +1,7 @@
 // backend/src/controllers/admin.controller.js
 
 const { matchedData } = require('express-validator');
+const reportService = require('../services/report.service');
 const admin = require('../services/admin.service');
 const bookings = require('../services/booking.service');
 const reviews = require('../services/review.service');
@@ -66,7 +67,18 @@ async function auditLog(req, res) {
   sendSuccess(res, await admin.auditLog({ targetType: target_type || null, page: page || 1, limit: limit || 50 }));
 }
 
+// Profile reports
+async function listReports(req, res) {
+  const { status } = matchedData(req, { locations: ['query'] });
+  sendSuccess(res, await reportService.list(status || null));
+}
+
+async function resolveReport(req, res) {
+  sendSuccess(res, await reportService.resolve(req.user, req.params.id, req.body.note), 200, 'Report resolved.');
+}
+
 module.exports = {
   listProviders, getProvider, approve, reject, listUsers, suspend, reactivate,
-  stats, listBookings, listReviews, hideReview, unhideReview, auditLog
+  stats, listBookings, listReviews, hideReview, unhideReview, auditLog,
+  listReports, resolveReport
 };

@@ -89,9 +89,21 @@ test('S6 sitemap.xml lists only pages that really exist', async () => {
 });
 
 test('S7 the page handler cannot be used to read other files', async () => {
-  for (const p of ['/..%2Fbackend%2F.env', '/%2e%2e/backend/.env', '/../backend/package.json', '/nope.html', '/INDEX.HTML']) {
+  for (const p of ['/..%2Fbackend%2F.env', '/%2e%2e/backend/.env', '/../backend/package.json', '/nope.html']) {
     const r = await get(p);
     assert.ok(r.status === 404 || r.status === 400, `${p} gave ${r.status}`);
     assert.ok(!/JWT_SECRET|DB_PASSWORD|"dependencies"/.test(r.text), `${p} leaked a private file`);
   }
+});
+
+test('S8 capital letters redirect to the one lowercase address (same on Windows and Linux)', async () => {
+  for (const [from, to] of [['/INDEX.HTML', '/index.html'], ['/Search.html?city=Multan', '/search.html?city=Multan'], ['/NOPE.HTML', '/nope.html']]) {
+    const r = await fetch(base + from, { redirect: 'manual' });
+    assert.equal(r.status, 301, from);
+    assert.equal(r.headers.get('location'), to);
+  }
+  const home = await get('/index.html');
+  assert.equal(home.status, 200);
+  assert.ok(!home.text.includes('{{SITE_URL}}'));
+  assert.equal((await get('/nope.html')).status, 404, 'a missing page is still 404 after the redirect');
 });

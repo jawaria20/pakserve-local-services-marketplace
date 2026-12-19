@@ -38,4 +38,8 @@ router.post('/reviews/:id/hide',      bookingRules.hideReview, validate, admin.h
 router.post('/reviews/:id/unhide',    bookingRules.id, validate, admin.unhideReview);
 router.get('/audit-log',              bookingRules.auditLog, validate, admin.auditLog);
 
+// Profile reports ("Report this profile")
+router.get('/reports',                adminRules.listReports, validate, admin.listReports);
+router.post('/reports/:id/resolve',   adminRules.resolveReport, validate, admin.resolveReport);
+
 module.exports = router;
