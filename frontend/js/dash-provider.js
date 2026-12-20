@@ -309,6 +309,11 @@ export async function render(el, user) {
     }
   });
 
+  window.addEventListener('hashchange', () => {
+    const tab = location.hash.slice(1);
+    if (['bookings', 'reviews'].includes(tab) && tab !== view.tab) showTab(tab);
+  });
+
   // New requests show up by themselves (and keep the "online" dot fresh)
   whileVisible(async () => {
     if (document.querySelector('dialog[open]') || root.querySelector('[data-reply-form] textarea:focus')) return;
