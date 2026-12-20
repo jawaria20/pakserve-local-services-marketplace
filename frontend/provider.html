@@ -35,78 +35,158 @@
 
   <main id="main">
 
-    <!-- ================= Section 1: profile header + about ================= -->
-    <section class="profile-band" aria-labelledby="provider-name">
-      <div class="container">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <ol>
-            <li><a href="/">Home</a></li>
-            <li><a href="/search.html">Find services</a></li>
-            <li data-crumb-category hidden></li>
-            <li data-crumb-name aria-current="page">Provider</li>
-          </ol>
-        </nav>
+    <!-- Shown while loading -->
+    <div class="pv-loading" data-profile-loading aria-busy="true">
+      <div class="pv-cover skeleton" aria-hidden="true"></div>
+      <div class="container"><div class="pv-skel-lines" aria-hidden="true"><span></span><span></span><span></span></div></div>
+      <p class="visually-hidden" role="status">Loading the provider's profile…</p>
+    </div>
 
-        <!-- Shown while loading -->
-        <div class="profile-layout" data-profile-loading aria-busy="true">
-          <div class="profile-card skeleton-card" aria-hidden="true"></div>
-          <div class="book-card skeleton-card" aria-hidden="true"></div>
-          <p class="visually-hidden" role="status">Loading the provider's profile…</p>
+    <!-- ================= Part 1: cover, identity, tabs, booking panel, overview ================= -->
+    <article class="pv" data-profile hidden aria-labelledby="provider-name">
+
+      <!-- Cover banner: the shop photo, or a pattern in the category's colours -->
+      <header class="pv-cover" data-cover>
+        <div class="container pv-cover-inner">
+          <nav class="breadcrumb visually-hidden" aria-label="Breadcrumb">   <!-- hidden on screen, kept for Google and screen readers -->
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/search.html">Find services</a></li>
+              <li data-crumb-category hidden></li>
+              <li data-crumb-name aria-current="page">Provider</li>
+            </ol>
+          </nav>
+          <span class="pv-cover-tag" data-cover-tag hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#store"></use></svg><span></span></span>
         </div>
+      </header>
 
-        <!-- Filled in by js/provider.js -->
-        <div class="profile-layout" data-profile hidden>
-          <article class="profile-card">
-            <div class="pc-top">
-              <div class="pc-avatar-wrap" data-avatar></div>
-              <div class="pc-id">
-                <div class="pc-badges">
-                  <span class="pro-approved"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg>Approved</span>
-                  <span class="pro-demo" data-demo hidden title="Sample data for the demo">Demo</span>
-                </div>
-                <h1 id="provider-name" data-name>Provider</h1>
-                <p class="pc-service" data-service></p>
-                <p class="pc-rating" data-rating></p>
-              </div>
+      <!-- Who they are -->
+      <section class="pv-identity">
+        <div class="container pv-identity-inner">
+          <div class="pv-avatar-wrap" data-avatar></div>
+          <div class="pv-id">
+            <div class="pv-id-top">   <!-- sits on the bottom of the banner -->
+            <div class="pv-badges">
+              <span class="pro-approved"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg>Approved</span>
+              <span class="pro-demo" data-demo hidden title="Sample data for the demo">Demo</span>
+              <span class="pv-status" data-status hidden></span>
             </div>
-
-            <ul class="pc-facts" data-facts></ul>
-
-            <div class="pc-about">
-              <h2>About</h2>
-              <p data-about></p>
-              <ul class="pc-tags" data-tags aria-label="Services offered"></ul>
+            <h1 id="provider-name" data-name>Provider</h1>
             </div>
-          </article>
-
-          <aside class="book-card" aria-label="Book this provider">
-            <p class="bc-from" data-from></p>
-            <a class="btn btn-primary btn-lg bc-btn" href="#book" data-book-btn>
-              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"></use></svg>Book now
-            </a>
-            <p class="bc-note">Free to book. You choose the date and time.</p>
-            <ul class="bc-promises">
-              <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg><span><b>Approved by PakServe</b>Our team checked this profile</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#phone"></use></svg><span><b>Phone number shared</b>after the provider accepts</span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wallet"></use></svg><span><b>Pay after the job</b>directly to the provider</span></li>
-            </ul>
-          </aside>
-        </div>
-
-        <!-- Shown when the provider does not exist or is not public -->
-        <div class="profile-missing" data-profile-missing hidden>
-          <span class="pm-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#users"></use></svg></span>
-          <h1 data-missing-title>Provider not found</h1>
-          <p data-missing-text>This profile is not available. The link may be old, or the provider is not taking bookings right now.</p>
-          <div class="pm-actions">
-            <a class="btn btn-primary" href="/search.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>Find other providers</a>
-            <button type="button" class="btn btn-outline" data-retry hidden>Try again</button>
+            <p class="pv-service" data-service></p>
+            <ul class="pv-quick" data-quick></ul>
           </div>
+          <div class="pv-actions">
+            <a class="btn btn-outline btn-sm pv-share" data-share target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#message-circle"></use></svg>Share on WhatsApp</a>
+            <button type="button" class="btn btn-ghost btn-sm pv-copy" data-copy><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#link"></use></svg><span>Copy link</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs (jump to each part of the page) -->
+      <nav class="pv-tabs" aria-label="Profile sections">
+        <div class="container">
+          <a href="#overview" class="is-active" data-tab>Overview</a>
+          <a href="#services" data-tab>Services &amp; prices</a>
+          <a href="#photos" data-tab>Photos</a>
+          <a href="#reviews" data-tab>Reviews <span class="pv-tab-count" data-review-count></span></a>
+        </div>
+      </nav>
+
+      <div class="container pv-body">
+        <div class="pv-main">
+
+          <!-- Overview -->
+          <section class="pv-section" id="overview" aria-labelledby="overview-title">
+            <h2 id="overview-title">About</h2>
+            <p class="pv-about" data-about></p>
+
+            <h3 class="pv-h3">What I can do</h3>
+            <ul class="pv-skills" data-skills></ul>
+            <p class="pv-other-skills" data-other-skills hidden></p>
+
+            <h3 class="pv-h3">Details</h3>
+            <dl class="pv-details" data-details></dl>
+
+            <h3 class="pv-h3" id="hours-title">Working hours <small data-hours-zone>Pakistan time</small></h3>
+            <table class="pv-hours" data-hours aria-labelledby="hours-title"></table>
+            <p class="pv-muted" data-hours-none hidden>This provider has not set fixed hours. Send a booking request with the time you want.</p>
+          </section>
+
+          <!-- ================= Part 2 ================= -->
+          <!-- Services and prices -->
+          <section class="pv-section" id="services" aria-labelledby="services-title">
+            <h2 id="services-title">Services &amp; prices</h2>
+            <p class="pv-section-note" data-services-note></p>
+            <ul class="pv-services" data-services></ul>
+          </section>
+
+          <!-- Photos: shop and work, opens big when clicked -->
+          <section class="pv-section" id="photos" aria-labelledby="photos-title">
+            <div class="pv-section-head">
+              <h2 id="photos-title">Photos</h2>
+              <div class="pv-photo-filter" role="group" aria-label="Show photos" data-photo-filter hidden></div>
+            </div>
+            <ul class="pv-gallery" data-gallery></ul>
+            <p class="pv-empty" data-photos-empty hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#image"></use></svg><span>No photos yet.</span></p>
+          </section>
+
+          <!-- Reviews: only from customers who completed a booking -->
+          <section class="pv-section" id="reviews" aria-labelledby="reviews-title">
+            <h2 id="reviews-title">Reviews</h2>
+            <div class="pv-review-summary" data-review-summary hidden></div>
+            <ul class="pv-reviews" data-reviews></ul>
+            <p class="pv-empty" data-reviews-empty hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star"></use></svg><span><b>No reviews yet.</b> Reviews come only from customers who completed a booking with this provider.</span></p>
+          </section>
+
+          <p class="pv-report"><button type="button" class="pv-report-btn" data-report><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#flag"></use></svg>Report this profile</button></p>
+        </div>
+
+        <!-- Booking panel (stays in view on big screens) -->
+        <aside class="pv-book" aria-label="Book this provider">
+          <p class="pv-price" data-price></p>
+          <p class="pv-negotiable" data-negotiable hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#heart-handshake"></use></svg><span><b>Price is negotiable.</b> The final price is agreed with the provider for your job.</span></p>
+          <p class="pv-visit" data-visit hidden></p>
+          <a class="btn btn-primary btn-lg pv-book-btn" href="#book" data-book-btn><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"></use></svg>Book now</a>
+          <p class="pv-book-note">Free to book. You choose the date and time.</p>
+          <ul class="pv-promises">
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg><span><b>Approved by PakServe</b>Our team checked this profile</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#phone"></use></svg><span><b>Phone number shared</b>after the provider accepts</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wallet"></use></svg><span><b>Pay after the job</b>directly to the provider</span></li>
+          </ul>
+        </aside>
+      </div>
+    </article>
+
+    <!-- Booking window (opened by any "Book now" or "Book this" button) -->
+    <dialog class="pv-dialog pv-book-dialog" id="book" aria-labelledby="book-title">
+      <div class="pv-dialog-inner">
+        <button type="button" class="pv-dialog-x" data-book-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg></button>
+        <h2 id="book-title"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#calendar-check"></use></svg><span>Book <span data-book-name>this provider</span></span></h2>
+        <div data-book-body></div>
+      </div>
+    </dialog>
+
+    <!-- Big photo viewer -->
+    <dialog class="pv-lightbox" aria-label="Photo viewer" data-lightbox>
+      <button type="button" class="pv-lb-x" data-lb-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg></button>
+      <button type="button" class="pv-lb-nav pv-lb-prev" data-lb-prev aria-label="Previous photo"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg></button>
+      <figure><img alt="" data-lb-img><figcaption data-lb-caption></figcaption></figure>
+      <button type="button" class="pv-lb-nav pv-lb-next" data-lb-next aria-label="Next photo"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#chevron-right"></use></svg></button>
+    </dialog>
+
+    <!-- Shown when the provider does not exist or is not public -->
+    <section class="container">
+      <div class="profile-missing" data-profile-missing hidden>
+        <span class="pm-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#users"></use></svg></span>
+        <h1 data-missing-title>Provider not found</h1>
+        <p data-missing-text>This profile is not available. The link may be old, or the provider is not taking bookings right now.</p>
+        <div class="pm-actions">
+          <a class="btn btn-primary" href="/search.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>Find other providers</a>
+          <button type="button" class="btn btn-outline" data-retry hidden>Try again</button>
         </div>
       </div>
     </section>
-
-    <!-- Next sections: 2 services and prices, 3 work photos, 4 reviews, 5 booking (id="book") -->
 
   </main>
 
