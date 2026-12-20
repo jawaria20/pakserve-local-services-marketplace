@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up free | PakServe</title>
+  <meta name="description" content="Create a free PakServe account. Book approved local service providers, or join as a provider and get bookings in your city.">
+  <link rel="canonical" href="{{SITE_URL}}/register.html?role=provider">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PakServe">
+  <meta property="og:title" content="Sign up free | PakServe">
+  <meta property="og:description" content="Book approved local experts, or join as a provider and get bookings in your city.">
+  <meta property="og:url" content="{{SITE_URL}}/register.html?role=provider">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image.jpg">
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script type="module" src="/js/register.js"></script>
+</head>
+<body class="page-auth">
+  <div id="site-header"></div>
+
+  <main id="main" class="auth-band">
+
+    <!-- Left: photo panel. The text changes for customer / provider -->
+    <aside class="auth-side" aria-label="Why PakServe">
+      <div class="auth-side-inner">
+        <p class="auth-kicker"><span lang="ur" dir="rtl" data-side-urdu>پاک سرو میں خوش آمدید</span> · <span data-side-kicker>Join free</span></p>
+        <h1 class="auth-side-title" data-side-title>Trusted local help, <em>one tap away.</em></h1>
+        <p class="auth-side-text" data-side-text>One free account to find, book and review approved service providers across Pakistan.</p>
+        <ul class="auth-points" data-side-points></ul>
+      </div>
+    </aside>
+
+    <section class="auth-main">
+      <div class="auth-card">
+
+        <!-- Already logged in -->
+        <div class="auth-panel" data-panel="signed-in" hidden>
+          <span class="auth-big-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg></span>
+          <h2>You already have an account</h2>
+          <p class="auth-sub" data-signed-in-text></p>
+          <div class="auth-stack">
+            <a class="btn btn-primary btn-lg btn-block" href="/dashboard.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dashboard"></use></svg>Go to my dashboard</a>
+            <button type="button" class="btn btn-ghost btn-block" data-auth-logout><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#logout"></use></svg>Log out to make a new account</button>
+          </div>
+        </div>
+
+        <!-- Step 1: who are you? -->
+        <div class="auth-panel" data-panel="choose" hidden>
+          <span class="auth-big-icon gold"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#users"></use></svg></span>
+          <h2>Create your free account</h2>
+          <p class="auth-sub">First, tell us who you are.</p>
+          <div class="auth-roles" role="list">
+            <button type="button" class="auth-role" data-pick-role="consumer" role="listitem">
+              <span class="auth-role-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg></span>
+              <span class="auth-role-text">
+                <b>I need a service</b>
+                <span lang="ur" dir="rtl">مجھے کام کروانا ہے</span>
+                <small>Find and book electricians, plumbers, tutors and more</small>
+              </span>
+              <svg class="icon auth-role-go" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>
+            </button>
+            <button type="button" class="auth-role gold" data-pick-role="provider" role="listitem">
+              <span class="auth-role-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#briefcase"></use></svg></span>
+              <span class="auth-role-text">
+                <b>I offer a service</b>
+                <span lang="ur" dir="rtl">میں کام کرتا / کرتی ہوں</span>
+                <small>Get customers in your city. Free to join</small>
+              </span>
+              <svg class="icon auth-role-go" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>
+            </button>
+          </div>
+          <p class="auth-foot">Already have an account? <a href="/login.html" data-login-link>Log in</a></p>
+        </div>
+
+        <!-- Step 2: the form -->
+        <div class="auth-panel" data-panel="form" hidden>
+          <div class="auth-role-bar">
+            <span class="auth-role-chip" data-role-chip></span>
+            <button type="button" class="auth-link-btn" data-change-role>Change</button>
+          </div>
+          <h2 id="form-title" data-form-title>Sign up as a customer</h2>
+          <p class="auth-sub" data-form-sub>It takes one minute.</p>
+
+          <div class="auth-alert" data-form-alert hidden></div>
+
+          <form class="auth-form" data-register-form novalidate aria-labelledby="form-title">
+            <div class="field" data-field="full_name">
+              <label for="reg-name">Full name</label>
+              <div class="input-icon">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg>
+                <input class="input" id="reg-name" name="full_name" autocomplete="name" maxlength="100" placeholder="e.g. Ali Raza" required>
+              </div>
+              <small class="field-error" data-err></small>
+            </div>
+
+            <div class="auth-row">
+              <div class="field" data-field="phone">
+                <label for="reg-phone">Mobile number</label>
+                <div class="input-icon">
+                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#phone"></use></svg>
+                  <input class="input" id="reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="20" placeholder="03001234567" required>
+                </div>
+                <small class="field-hint" data-hint>Shared only after a booking is accepted</small>
+                <small class="field-error" data-err></small>
+              </div>
+              <div class="field" data-field="city">
+                <label for="reg-city">City</label>
+                <div class="input-icon">
+                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg>
+                  <select class="select" id="reg-city" name="city" required>
+                    <option value="">Choose your city</option>
+                  </select>
+                </div>
+                <small class="field-error" data-err></small>
+              </div>
+            </div>
+
+            <div class="field" data-field="email">
+              <label for="reg-email">Email</label>
+              <div class="input-icon">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg>
+                <input class="input" id="reg-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="150" placeholder="you@example.com" required>
+              </div>
+              <small class="field-hint" data-hint>We send a link here to confirm it is yours</small>
+              <small class="field-error" data-err></small>
+            </div>
+
+            <div class="field" data-field="password">
+              <label for="reg-password">Create a password</label>
+              <div class="input-icon auth-pass">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg>
+                <input class="input" id="reg-password" name="password" type="password" autocomplete="new-password" maxlength="64" placeholder="At least 8 letters and numbers" required aria-describedby="reg-rules">
+                <button type="button" class="auth-eye" data-eye aria-label="Show password" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg>
+                </button>
+              </div>
+              <ul class="auth-rules" id="reg-rules" data-rules>
+                <li data-rule="length">8 or more characters</li>
+                <li data-rule="letter">At least one letter</li>
+                <li data-rule="number">At least one number</li>
+              </ul>
+              <small class="field-error" data-err></small>
+            </div>
+
+            <!-- Provider only -->
+            <fieldset class="auth-provider" data-provider-fields hidden>
+              <legend><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#briefcase"></use></svg>Your work</legend>
+              <div class="auth-row">
+                <div class="field" data-field="cnic">
+                  <label for="reg-cnic">CNIC number</label>
+                  <div class="input-icon">
+                    <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#badge-check"></use></svg>
+                    <input class="input" id="reg-cnic" name="cnic" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="31202-1234567-1">
+                  </div>
+                  <small class="field-hint" data-hint>Only our admin team sees it. Never shown on your profile</small>
+                  <small class="field-error" data-err></small>
+                </div>
+                <div class="field" data-field="experience_years">
+                  <label for="reg-exp">Years of experience</label>
+                  <div class="input-icon">
+                    <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#award"></use></svg>
+                    <input class="input" id="reg-exp" name="experience_years" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="e.g. 5">
+                  </div>
+                  <small class="field-error" data-err></small>
+                </div>
+              </div>
+              <div class="field" data-field="description">
+                <label for="reg-about">About your work <small>(optional)</small></label>
+                <textarea class="textarea" id="reg-about" name="description" rows="3" maxlength="2000" placeholder="e.g. I do house wiring, fan fitting and UPS installation in Bahawalpur."></textarea>
+                <small class="field-hint"><span data-about-count>0</span> / 2000. You can add services, photos, prices and timings after you sign up.</small>
+                <small class="field-error" data-err></small>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" data-register-btn>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg><span>Create my account</span>
+            </button>
+            <p class="auth-fine">Free to join. No payment needed.</p>
+          </form>
+          <p class="auth-foot">Already have an account? <a href="/login.html" data-login-link>Log in</a></p>
+        </div>
+
+        <!-- Done: check your email -->
+        <div class="auth-panel" data-panel="done" hidden>
+          <span class="auth-big-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg></span>
+          <h2>Check your email</h2>
+          <p class="auth-sub" data-done-text></p>
+          <ol class="auth-steps" data-done-steps></ol>
+          <div class="auth-alert" data-done-alert hidden></div>
+          <div class="auth-stack">
+            <a class="btn btn-primary btn-lg btn-block" href="/login.html" data-login-link><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#login"></use></svg>Go to log in</a>
+            <button type="button" class="btn btn-ghost btn-block" data-resend><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg><span>Did not get it? Send again</span></button>
+          </div>
+        </div>
+
+        <div class="auth-panel auth-loading" data-panel="loading">
+          <div class="spinner" role="status" aria-label="Loading"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify your email | PakServe</title>
+  <meta name="description" content="Confirm your email address for your PakServe account.">
+  <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script type="module" src="/js/verify-email.js"></script>
+</head>
+<body class="page-auth page-auth-simple">
+  <div id="site-header"></div>
+
+  <main id="main" class="auth-simple">
+    <div class="auth-card">
+
+      <div class="auth-panel auth-loading" data-panel="loading">
+        <div class="spinner" role="status" aria-label="Checking your link"></div>
+        <p class="auth-sub">Checking your link…</p>
+      </div>
+
+      <div class="auth-panel auth-center" data-panel="ok" hidden>
+        <span class="auth-big-icon auth-big-ok"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg></span>
+        <h2>Email verified!</h2>
+        <p class="auth-sub">Your email is confirmed. You can now log in to PakServe.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="/login.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#login"></use></svg>Log in now</a>
+      </div>
+
+      <div class="auth-panel auth-center" data-panel="bad" hidden>
+        <span class="auth-big-icon auth-big-bad"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#alert"></use></svg></span>
+        <h2>This link does not work</h2>
+        <p class="auth-sub" data-bad-text>The link is old, already used, or not complete. If you already verified, just log in. Otherwise ask for a new link.</p>
+        <div class="auth-alert" data-resend-alert hidden></div>
+        <form class="auth-form" data-resend-form novalidate>
+          <div class="field" data-field="email">
+            <label for="ver-email">Your email</label>
+            <div class="input-icon">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg>
+              <input class="input" id="ver-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="150" placeholder="you@example.com">
+            </div>
+            <small class="field-error" data-err></small>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" data-resend-btn>
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg><span>Send a new link</span>
+          </button>
+        </form>
+        <p class="auth-foot">Already verified? <a href="/login.html">Log in</a></p>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

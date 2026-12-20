@@ -5,58 +5,14 @@
 
 import { api, ApiError, getMe } from './api.js';
 import { renderLayout } from './layout.js';
-import { esc, icon, toast } from './ui.js';
+import { esc, toast } from './ui.js';
+
+import { EMAIL_RE, BAD_EMAIL, safeNext, showPanel as show, setError, clearErrors, alertBox, busy, passwordEye } from './auth-ui.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Only follow ?next= when it is a page on THIS site. "//evil.com" or
-// "https://evil.com" would send people to another website after login.
-export function safeNext(raw) {
-  if (!raw || typeof raw !== 'string') return null;
-  if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return null;
-  if (/[\u0000-\u001F]/.test(raw)) return null;
-  if (raw.startsWith('/login.html') || raw.startsWith('/register.html')) return null;
-  return raw;
-}
 const params = new URLSearchParams(location.search);
 const next = safeNext(params.get('next'));
 const goTo = () => next || '/dashboard.html';
-
-// ---------- panels ----------
-function show(name) {
-  document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== name; });
-  const first = $(`[data-panel="${name}"] input`);
-  if (first && document.activeElement !== first && name !== 'loading') first.focus({ preventScroll: true });
-}
-
-// ---------- form helpers ----------
-function setError(form, field, message) {
-  const box = form.querySelector(`[data-field="${field}"]`);
-  if (!box) return false;
-  box.classList.toggle('has-error', !!message);
-  const input = box.querySelector('input');
-  if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
-  box.querySelector('[data-err]').innerHTML = message ? `${icon('alert', 'icon-sm')}${esc(message)}` : '';
-  return true;
-}
-function clearErrors(form) {
-  form.querySelectorAll('[data-field]').forEach(b => setError(form, b.dataset.field, ''));
-}
-function alertBox(box, type, html) {
-  if (!html) { box.hidden = true; box.innerHTML = ''; return; }
-  const ic = { danger: 'alert', warning: 'alert', success: 'check-circle', info: 'info' }[type];
-  box.className = `auth-alert alert alert-${type}`;
-  box.innerHTML = `${icon(ic)}<div>${html}</div>`;
-  box.hidden = false;
-}
-function busy(btn, on, text) {
-  btn.disabled = on;
-  btn.setAttribute('aria-busy', on ? 'true' : 'false');
-  const label = btn.querySelector('span');
-  if (!btn.dataset.label) btn.dataset.label = label.textContent;
-  label.textContent = on ? text : btn.dataset.label;
-}
 
 // ---------- log in ----------
 function setUpLogin() {
@@ -74,16 +30,7 @@ function setUpLogin() {
     });
   }
 
-  // Show / hide password
-  $('[data-eye]').addEventListener('click', e => {
-    const b = e.currentTarget;
-    const showing = pass.type === 'text';
-    pass.type = showing ? 'password' : 'text';
-    b.setAttribute('aria-pressed', String(!showing));
-    b.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
-    b.querySelector('use').setAttribute('href', `/assets/icons.svg#${showing ? 'eye' : 'eye-off'}`);
-    pass.focus();
-  });
+  passwordEye($('[data-eye]'), pass);
 
   // Caps Lock warning: a common reason for "wrong password"
   const caps = $('[data-caps]');
@@ -107,7 +54,7 @@ function setUpLogin() {
 
     let bad = false;
     if (!email) bad = setError(form, 'email', 'Enter your email');
-    else if (!EMAIL_RE.test(email)) bad = setError(form, 'email', 'This email does not look right. Example: ali@gmail.com');
+    else if (!EMAIL_RE.test(email)) bad = setError(form, 'email', BAD_EMAIL);
     if (!password) bad = setError(form, 'password', 'Enter your password');
     if (bad) { form.querySelector('[aria-invalid="true"]')?.focus(); return; }
 
@@ -178,7 +125,7 @@ function setUpForgot() {
     alertBox(alert, null, '');
     const email = form.email.value.trim();
     if (!email) { setError(form, 'email', 'Enter your email'); form.email.focus(); return; }
-    if (!EMAIL_RE.test(email)) { setError(form, 'email', 'This email does not look right. Example: ali@gmail.com'); form.email.focus(); return; }
+    if (!EMAIL_RE.test(email)) { setError(form, 'email', BAD_EMAIL); form.email.focus(); return; }
 
     busy(btn, true, 'Sending…');
     try {
