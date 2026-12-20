@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My dashboard | PakServe</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body class="page-dash">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <div class="db-gate" data-gate>
+      <div class="spinner" role="status" aria-label="Loading your dashboard"></div>
+    </div>
+    <!-- Filled by dash-provider.js / dash-consumer.js / dash-admin.js -->
+    <div data-dash hidden></div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>
