@@ -174,9 +174,58 @@
 .db-dialog .field-error:empty { display: none; }
 .db-dialog-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
+
+/* ---------- Customer dashboard ---------- */
+.db-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.db-col-side { display: grid; gap: 14px; margin-top: 28px; position: sticky; top: calc(var(--header-h) + 16px); }
+.db-side-card { padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+.db-side-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.05rem; color: var(--emerald-900); }
+.db-side-card h2 .icon { width: 18px; height: 18px; color: var(--gold-600); }
+.db-account { margin: 0; display: grid; gap: 8px; }
+.db-account dt { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.db-account dd { margin: 0; overflow-wrap: anywhere; }
+.db-side-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: .84rem; color: var(--ink-soft); }
+.db-side-help { background: #FBF8F1; }
+.db-how { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
+.db-how li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; color: var(--ink-soft); line-height: 1.4; }
+.db-how li::before { content: counter(s); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--emerald-600); color: var(--white); font-weight: 800; font-size: .8rem; }
+.db-how b { color: var(--emerald-900); }
+.db-tabs-single .db-tab { cursor: default; }
+.db-booking-cat a { color: var(--emerald-700); font-weight: 700; }
+
+.db-progress { list-style: none; display: flex; margin: 4px 0 16px; padding: 0; }
+.db-progress li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; color: var(--muted); text-align: center; }
+.db-progress li::before { content: ""; position: absolute; top: 12px; left: -50%; width: 100%; height: 3px; background: var(--line); z-index: 0; }
+.db-progress li:first-child::before { display: none; }
+.db-progress li > span { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--white); border: 2.5px solid var(--line-strong); color: var(--white); }
+.db-progress li > span .icon { width: 14px; height: 14px; }
+.db-progress li.is-done, .db-progress li.is-now { color: var(--emerald-800); }
+.db-progress li.is-done::before, .db-progress li.is-now::before { background: var(--emerald-500); }
+.db-progress li.is-done > span { background: var(--emerald-500); border-color: var(--emerald-500); }
+.db-progress li.is-now > span { background: var(--gold-500); border-color: var(--gold-500); box-shadow: 0 0 0 5px rgba(201, 162, 39, .22); }
+
+.db-banner-star { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--gold-100); color: var(--gold-500); }
+.db-banner-star .icon { width: 28px; height: 28px; }
+
+.db-rate { margin: 0; padding: 14px; border: 0; border-radius: 16px; background: #FBF8F1; text-align: center; }
+.db-rate legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; font-weight: 700; }
+.db-rate-stars { clear: both; display: flex; justify-content: center; gap: 6px; }
+.db-rate-stars label { cursor: pointer; color: #D9CFB6; transition: transform .15s; }
+.db-rate-stars label:hover { transform: scale(1.12); }
+.db-rate-stars label.is-on { color: var(--gold-500); }
+.db-rate-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.db-rate-stars input:focus-visible + span { box-shadow: var(--focus); border-radius: 8px; }
+.db-rate-stars .icon { width: 42px; height: 42px; }
+.db-rate-word { margin: 6px 0 0 !important; font-weight: 800; color: var(--emerald-800) !important; }
+.db-count { display: block; text-align: right; color: var(--muted); font-weight: 500; }
+.db-small { font-size: .82rem; color: var(--muted) !important; }
+.db-dialog > form > .field-error:empty { display: none; }
+
 /* ---------- Tablet / phone ---------- */
 @media (max-width: 960px) {
   .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .db-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .db-col-side { position: static; order: 2; margin-top: 18px; grid-template-columns: 1fr 1fr; }
   .db-booking-body { flex-direction: column; }
   .db-booking-actions { flex-direction: row; flex-wrap: wrap; width: auto; }
   .db-booking-actions .btn { flex: 1 1 auto; }
@@ -197,4 +246,7 @@
   .db-review-text, .db-reply, .db-reply-form, .db-review .db-note { margin-left: 0; }
   .db-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .db-filter { flex: none; }
+  .db-col-side { grid-template-columns: 1fr; }
+  .db-progress li { font-size: .7rem; }
+  .db-rate-stars .icon { width: 36px; height: 36px; }
 }
