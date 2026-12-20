@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up your provider profile | PakServe</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/setup.css">
+  <script type="module" src="/js/setup.js"></script>
+</head>
+<body class="page-setup">
+  <div id="site-header"></div>
+
+  <main id="main">
+
+    <!-- Loading / not allowed -->
+    <div class="su-gate" data-gate>
+      <div class="spinner" role="status" aria-label="Loading"></div>
+    </div>
+
+    <div data-app hidden>
+      <!-- ================= Top band ================= -->
+      <section class="su-top" aria-labelledby="su-title">
+        <div class="container su-top-inner">
+          <div>
+            <p class="su-kicker"><span lang="ur" dir="rtl">اپنی پروفائل بنائیں</span> · Provider profile</p>
+            <h1 id="su-title">Set up your profile, <span data-first-name></span></h1>
+            <p class="su-top-text">A complete profile gets more bookings. You can save each step and come back any time.</p>
+          </div>
+          <div class="su-status" data-status></div>
+        </div>
+      </section>
+
+      <!-- ================= Steps ================= -->
+      <section class="su-body">
+        <div class="container su-grid">
+
+          <!-- Left: step list and how complete the profile is -->
+          <aside class="su-side" aria-label="Setup steps">
+            <div class="su-meter" data-meter>
+              <svg class="su-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="su-ring-bg" cx="60" cy="60" r="52"></circle>
+                <circle class="su-ring-fg" cx="60" cy="60" r="52" data-ring></circle>
+              </svg>
+              <div class="su-meter-text"><b data-percent>0%</b><small>complete</small></div>
+            </div>
+            <p class="su-meter-note" data-meter-note></p>
+            <ol class="su-steps" data-steps></ol>
+            <a class="btn btn-outline btn-block su-preview" data-preview href="/provider.html" target="_blank" rel="noopener">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg>See my public profile
+            </a>
+          </aside>
+
+          <!-- Phone: small progress bar instead of the side list -->
+          <div class="su-mobile-bar" aria-hidden="true">
+            <div class="su-mobile-top"><span data-mobile-step></span><b data-mobile-percent></b></div>
+            <div class="su-mobile-track"><span data-mobile-fill></span></div>
+          </div>
+
+          <div class="su-main">
+
+            <!-- ========== Step 1: photo and about ========== -->
+            <form class="su-card" data-step="1" novalidate hidden>
+              <header class="su-card-head">
+                <span class="su-step-no">1</span>
+                <div><h2>Your photo and about you</h2><p>Customers trust a real face and a few words about your work.</p></div>
+              </header>
+
+              <div class="su-photo" data-field="image">
+                <div class="su-photo-circle" data-photo-preview>
+                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg>
+                </div>
+                <div class="su-photo-side">
+                  <b>Profile photo</b>
+                  <p>A clear photo of your face, in good light. No logos or group photos.</p>
+                  <div class="su-photo-btns">
+                    <label class="btn btn-primary btn-sm su-file">
+                      <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#image"></use></svg><span data-photo-btn-text>Upload photo</span>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input>
+                    </label>
+                    <button type="button" class="btn btn-ghost btn-sm" data-photo-remove hidden>Remove</button>
+                  </div>
+                  <small class="field-error" data-err></small>
+                </div>
+              </div>
+
+              <div class="su-row">
+                <div class="field" data-field="experience_years">
+                  <label for="su-exp">Years of experience</label>
+                  <div class="input-icon">
+                    <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#award"></use></svg>
+                    <input class="input" id="su-exp" name="experience_years" type="number" inputmode="numeric" min="0" max="60" step="1">
+                  </div>
+                  <small class="field-error" data-err></small>
+                </div>
+              </div>
+
+              <div class="field" data-field="description">
+                <label for="su-about">About your work</label>
+                <textarea class="textarea" id="su-about" name="description" rows="5" maxlength="2000"
+                  placeholder="e.g. I have 8 years of experience in house wiring, fan fitting and UPS installation. I work neatly and clean up after the job."></textarea>
+                <div class="su-count"><span data-about-hint></span><span><span data-about-count>0</span> / 2000</span></div>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <footer class="su-card-foot">
+                <span></span>
+                <button type="submit" class="btn btn-primary btn-lg" data-save><span>Save and continue</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></button>
+              </footer>
+            </form>
+
+            <!-- ========== Step 2: services and skills ========== -->
+            <form class="su-card" data-step="2" novalidate hidden>
+              <header class="su-card-head">
+                <span class="su-step-no">2</span>
+                <div><h2>Your services and skills</h2><p>Choose the work you do. Customers find you by these.</p></div>
+              </header>
+
+              <div class="field" data-field="category_ids">
+                <span class="su-label">1. Choose a field</span>
+                <div class="su-mains" data-mains role="tablist" aria-label="Fields of work"></div>
+                <span class="su-label">2. Tick the services you do <small>(up to 10)</small></span>
+                <div class="su-subs" data-subs></div>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <div class="su-chosen" data-chosen-box hidden>
+                <span class="su-label">Your services <small>· tap ★ to choose your main service</small></span>
+                <ul class="su-chosen-list" data-chosen></ul>
+              </div>
+
+              <div class="field" data-field="skill_ids">
+                <span class="su-label">3. Tick your skills</span>
+                <div data-skills><p class="su-muted">Choose a service first, then your skills show here.</p></div>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <div class="field" data-field="other_skills">
+                <label for="su-other">Other skills <small>(optional)</small></label>
+                <input class="input" id="su-other" name="other_skills" maxlength="255" placeholder="e.g. Solar panel wiring, generator repair">
+                <small class="field-error" data-err></small>
+              </div>
+
+              <footer class="su-card-foot">
+                <button type="button" class="btn btn-ghost" data-back><svg class="icon su-back-icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>Back</button>
+                <button type="submit" class="btn btn-primary btn-lg" data-save><span>Save and continue</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></button>
+              </footer>
+            </form>
+
+            <!-- ========== Step 3: where you work ========== -->
+            <form class="su-card" data-step="3" novalidate hidden>
+              <header class="su-card-head">
+                <span class="su-step-no">3</span>
+                <div><h2>Where you work</h2><p>Your cities, and your shop if you have one.</p></div>
+              </header>
+
+              <div class="field" data-field="cities">
+                <span class="su-label">Cities where you take jobs</span>
+                <div class="su-pills" data-cities></div>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <div class="field" data-field="has_shop">
+                <span class="su-label">Do you have a shop or office?</span>
+                <div class="su-choice-row">
+                  <label class="su-choice"><input type="radio" name="has_shop" value="no">
+                    <span class="su-choice-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#home"></use></svg></span>
+                    <span><b>No shop</b><small>I go to the customer's home</small></span></label>
+                  <label class="su-choice"><input type="radio" name="has_shop" value="yes">
+                    <span class="su-choice-icon gold"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#store"></use></svg></span>
+                    <span><b>Yes, I have a shop</b><small>Customers can also come to me</small></span></label>
+                </div>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <div class="su-shop" data-shop hidden>
+                <div class="su-row">
+                  <div class="field" data-field="shop_name">
+                    <label for="su-shop-name">Shop name</label>
+                    <input class="input" id="su-shop-name" name="shop_name" maxlength="100" placeholder="e.g. Bilal Electric Works">
+                    <small class="field-error" data-err></small>
+                  </div>
+                  <div class="field" data-field="shop_area">
+                    <label for="su-shop-area">Shop area</label>
+                    <input class="input" id="su-shop-area" name="shop_area" maxlength="150" placeholder="e.g. Satellite Town, Bahawalpur">
+                    <small class="field-hint">Area only, not the full address</small>
+                    <small class="field-error" data-err></small>
+                  </div>
+                </div>
+
+                <div class="field" data-field="service_mode">
+                  <span class="su-label">Where do you do the work?</span>
+                  <div class="su-pills">
+                    <label class="su-pill"><input type="radio" name="service_mode" value="home"><span>At customer's home</span></label>
+                    <label class="su-pill"><input type="radio" name="service_mode" value="shop"><span>At my shop</span></label>
+                    <label class="su-pill"><input type="radio" name="service_mode" value="both"><span>Both</span></label>
+                  </div>
+                  <small class="field-error" data-err></small>
+                </div>
+
+                <div class="field" data-field="shop_photos">
+                  <span class="su-label">Shop photos <small>(up to 3: front, inside, counter)</small></span>
+                  <ul class="su-photo-grid" data-shop-photos></ul>
+                  <small class="field-error" data-err></small>
+                </div>
+              </div>
+
+              <footer class="su-card-foot">
+                <button type="button" class="btn btn-ghost" data-back><svg class="icon su-back-icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>Back</button>
+                <button type="submit" class="btn btn-primary btn-lg" data-save><span>Save and continue</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></button>
+              </footer>
+            </form>
+
+            <!-- Steps 4–6 come in Part 2 -->
+            <div class="su-card su-later" data-step="4" hidden></div>
+            <div class="su-card su-later" data-step="5" hidden></div>
+            <div class="su-card su-later" data-step="6" hidden></div>
+
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>
