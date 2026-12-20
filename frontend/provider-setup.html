@@ -220,10 +220,172 @@
               </footer>
             </form>
 
-            <!-- Steps 4–6 come in Part 2 -->
-            <div class="su-card su-later" data-step="4" hidden></div>
-            <div class="su-card su-later" data-step="5" hidden></div>
-            <div class="su-card su-later" data-step="6" hidden></div>
+            <!-- ========== Step 4: working hours ========== -->
+            <form class="su-card" data-step="4" novalidate hidden>
+              <header class="su-card-head">
+                <span class="su-step-no">4</span>
+                <div><h2>Your working hours</h2><p>Customers can only choose times when you are open. Pakistan time.</p></div>
+              </header>
+
+              <div class="su-quick">
+                <span class="su-label">Quick fill</span>
+                <div class="su-pills">
+                  <button type="button" class="su-quick-btn" data-preset="mon-sat">Mon–Sat, 9 am – 6 pm</button>
+                  <button type="button" class="su-quick-btn" data-preset="all">Every day, 9 am – 9 pm</button>
+                  <button type="button" class="su-quick-btn" data-copy-first>Copy first open day to all</button>
+                </div>
+              </div>
+
+              <div class="field" data-field="hours">
+                <ul class="su-hours" data-hours></ul>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <footer class="su-card-foot">
+                <button type="button" class="btn btn-ghost" data-back><svg class="icon su-back-icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>Back</button>
+                <button type="submit" class="btn btn-primary btn-lg" data-save><span>Save and continue</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></button>
+              </footer>
+            </form>
+
+            <!-- ========== Step 5: prices ========== -->
+            <form class="su-card" data-step="5" novalidate hidden>
+              <header class="su-card-head">
+                <span class="su-step-no">5</span>
+                <div><h2>Your services and prices</h2><p>Give a usual price range for each job. The final price is agreed with the customer.</p></div>
+              </header>
+
+              <div class="field" data-field="listings">
+                <span class="su-label">Services on your profile</span>
+                <ul class="su-listings" data-listings></ul>
+                <button type="button" class="su-add-listing" data-add-listing><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>Add a service with a price</button>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <!-- Add / edit one service (opens in place) -->
+              <div class="su-listing-form" data-listing-form hidden>
+                <h3 data-listing-form-title>Add a service</h3>
+                <div class="su-row">
+                  <div class="field" data-field="category_id">
+                    <label for="su-l-cat">Service</label>
+                    <select class="select" id="su-l-cat" name="l_category"></select>
+                    <small class="field-error" data-err></small>
+                  </div>
+                  <div class="field" data-field="duration_estimate">
+                    <label for="su-l-dur">How long it takes <small>(optional)</small></label>
+                    <input class="input" id="su-l-dur" name="l_duration" maxlength="50" list="su-durations" placeholder="e.g. 1 to 2 hours">
+                    <datalist id="su-durations">
+                      <option value="30 minutes"><option value="1 hour"><option value="1 to 2 hours"><option value="2 to 4 hours">
+                      <option value="Half day"><option value="Full day"><option value="2 to 3 days"><option value="Per month">
+                    </datalist>
+                    <small class="field-error" data-err></small>
+                  </div>
+                </div>
+                <div class="field" data-field="title">
+                  <label for="su-l-title">Title</label>
+                  <input class="input" id="su-l-title" name="l_title" maxlength="120" placeholder="e.g. Ceiling fan installation">
+                  <small class="field-error" data-err></small>
+                </div>
+                <div class="su-row">
+                  <div class="field" data-field="price_min">
+                    <label for="su-l-min">Price from (Rs)</label>
+                    <input class="input" id="su-l-min" name="l_min" type="number" inputmode="numeric" min="0" step="50" placeholder="e.g. 800">
+                    <small class="field-error" data-err></small>
+                  </div>
+                  <div class="field" data-field="price_max">
+                    <label for="su-l-max">Price up to (Rs)</label>
+                    <input class="input" id="su-l-max" name="l_max" type="number" inputmode="numeric" min="0" step="50" placeholder="e.g. 1500">
+                    <small class="field-error" data-err></small>
+                  </div>
+                </div>
+                <div class="field" data-field="description">
+                  <label for="su-l-desc">What is included <small>(optional)</small></label>
+                  <textarea class="textarea" id="su-l-desc" name="l_desc" rows="2" maxlength="2000" placeholder="e.g. Fitting one fan, checking the hook and wiring. Fan not included."></textarea>
+                  <small class="field-error" data-err></small>
+                </div>
+                <div class="su-listing-btns">
+                  <button type="button" class="btn btn-ghost" data-listing-cancel>Cancel</button>
+                  <button type="button" class="btn btn-primary" data-listing-save><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg><span>Save this service</span></button>
+                </div>
+              </div>
+
+              <div class="su-extras">
+                <label class="su-switch">
+                  <input type="checkbox" name="price_negotiable">
+                  <span class="su-switch-ui" aria-hidden="true"></span>
+                  <span><b>Prices are negotiable</b><small>Customers see "negotiable" and can share their budget</small></span>
+                </label>
+                <label class="su-switch">
+                  <input type="checkbox" name="emergency_service">
+                  <span class="su-switch-ui" aria-hidden="true"></span>
+                  <span><b>Emergency / same-day jobs</b><small>You can come the same day if needed</small></span>
+                </label>
+              </div>
+
+              <div class="su-row">
+                <div class="field" data-field="visit_fee">
+                  <label for="su-visit">Visit charge (Rs) <small>(optional)</small></label>
+                  <input class="input" id="su-visit" name="visit_fee" type="number" inputmode="numeric" min="0" max="100000" step="50" placeholder="0 = free visit">
+                  <small class="field-hint">To come and check the job. Leave empty if you do not charge</small>
+                  <small class="field-error" data-err></small>
+                </div>
+                <div class="field" data-field="warranty_days">
+                  <label for="su-warranty">Warranty on your work (days) <small>(optional)</small></label>
+                  <input class="input" id="su-warranty" name="warranty_days" type="number" inputmode="numeric" min="0" max="365" step="1" placeholder="e.g. 30">
+                  <small class="field-hint">Only if you really give it. Leave empty for none</small>
+                  <small class="field-error" data-err></small>
+                </div>
+              </div>
+
+              <footer class="su-card-foot">
+                <button type="button" class="btn btn-ghost" data-back><svg class="icon su-back-icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>Back</button>
+                <button type="submit" class="btn btn-primary btn-lg" data-save><span>Save and continue</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg></button>
+              </footer>
+            </form>
+
+            <!-- ========== Step 6: languages and work photos ========== -->
+            <form class="su-card" data-step="6" novalidate hidden>
+              <header class="su-card-head">
+                <span class="su-step-no">6</span>
+                <div><h2>Languages and work photos</h2><p>Photos of your past work help customers choose you.</p></div>
+              </header>
+
+              <div class="field" data-field="languages">
+                <span class="su-label">Languages you speak</span>
+                <div class="su-pills" data-languages></div>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <div class="field" data-field="work_photos">
+                <span class="su-label">Photos of your work <small data-work-count></small></span>
+                <p class="su-muted su-tip">Before/after photos, finished jobs. No photos of customers' faces or house numbers.</p>
+                <ul class="su-photo-grid su-work-grid" data-work-photos></ul>
+                <small class="field-error" data-err></small>
+              </div>
+
+              <label class="su-switch su-online">
+                <input type="checkbox" name="show_online">
+                <span class="su-switch-ui" aria-hidden="true"></span>
+                <span><b>Show when I am online</b><small>A green dot shows on your profile while you use PakServe</small></span>
+              </label>
+
+              <footer class="su-card-foot">
+                <button type="button" class="btn btn-ghost" data-back><svg class="icon su-back-icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>Back</button>
+                <button type="submit" class="btn btn-gold btn-lg" data-save><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg><span>Finish</span></button>
+              </footer>
+            </form>
+
+            <!-- ========== Done ========== -->
+            <div class="su-card su-done" data-step="7" hidden>
+              <div class="su-done-ring" data-done-ring></div>
+              <h2 tabindex="-1">Your profile is saved!</h2>
+              <p data-done-text></p>
+              <ul class="su-done-missing" data-done-missing></ul>
+              <div class="su-done-btns">
+                <a class="btn btn-primary btn-lg" href="/dashboard.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dashboard"></use></svg>Go to my dashboard</a>
+                <a class="btn btn-outline btn-lg" data-done-preview href="/provider.html" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg>See my public profile</a>
+                <button type="button" class="btn btn-ghost" data-go="1">Edit again</button>
+              </div>
+            </div>
 
           </div>
         </div>

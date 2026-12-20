@@ -223,6 +223,104 @@
 .su-photo-add .icon { width: 26px; height: 26px; }
 .su-photo-add small { color: var(--muted); font-weight: 500; }
 
+
+/* Switch (on / off) */
+.su-switch { position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 500 !important; }
+.su-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.su-switch-ui {
+  position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: var(--line-strong);
+  transition: background .2s;
+}
+.su-switch-ui::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s var(--ease);
+}
+.su-switch input:checked + .su-switch-ui { background: var(--emerald-600); }
+.su-switch input:checked + .su-switch-ui::after { transform: translateX(20px); }
+.su-switch input:focus-visible + .su-switch-ui { box-shadow: var(--focus); }
+.su-switch b { display: block; color: var(--ink); }
+.su-switch small { color: var(--muted); }
+.su-switch-sm .su-switch-ui { width: 40px; height: 24px; }
+.su-switch-sm .su-switch-ui::after { width: 18px; height: 18px; }
+.su-switch-sm input:checked + .su-switch-ui::after { transform: translateX(16px); }
+
+/* Step 4: hours */
+.su-quick { margin-bottom: 18px; }
+.su-quick-btn {
+  padding: 8px 14px; border-radius: 999px; border: 1.5px dashed var(--gold-500); background: #FFFBEF;
+  font: inherit; font-size: .88rem; font-weight: 700; color: #6E5710; cursor: pointer;
+}
+.su-quick-btn:hover { background: var(--gold-100); border-style: solid; }
+.su-hours { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.su-hour { display: grid; grid-template-columns: 130px 130px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.su-hour:first-child { border-top: 0; }
+.su-hour-day { font-weight: 700; color: var(--emerald-900); }
+.su-hour-state { font-size: .88rem; font-weight: 700; color: var(--emerald-700); min-width: 52px; }
+.su-hour-times { display: flex; align-items: center; gap: 8px; }
+.su-hour-times .select { min-height: 42px; padding-top: 0; padding-bottom: 0; flex: 1; min-width: 0; }
+.su-to { color: var(--muted); font-size: .88rem; }
+.su-hour.is-closed { background: #FAF8F3; }
+.su-hour.is-closed .su-hour-day, .su-hour.is-closed .su-hour-state { color: var(--muted); }
+.su-hour.is-closed .su-hour-times { opacity: .4; }
+.su-hour.is-wrong { background: var(--danger-bg); }
+.su-hour.is-wrong .select { border-color: var(--danger); }
+
+/* Step 5: services with prices */
+.su-listings { list-style: none; margin: 0 0 10px; padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.su-listing { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.su-listing:first-child { border-top: 0; }
+.su-listing-main b { display: block; color: var(--emerald-900); }
+.su-listing-main small { color: var(--muted); }
+.su-listing-main .badge { margin-top: 4px; }
+.su-listing-price { font-weight: 800; color: var(--emerald-800); white-space: nowrap; }
+.su-listing-btns { display: flex; gap: 4px; }
+.su-listing-btns .icon { width: 15px; height: 15px; }
+.su-listing.is-off { background: #FAF8F3; }
+.su-listing.is-off .su-listing-main b, .su-listing.is-off .su-listing-price { color: var(--muted); }
+.su-empty-row { padding: 16px; color: var(--muted); text-align: center; }
+.su-add-listing {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border-radius: 14px;
+  border: 2px dashed var(--line-strong); background: var(--white); font: inherit; font-weight: 700; color: var(--emerald-700); cursor: pointer;
+}
+.su-add-listing:hover { border-color: var(--emerald-500); background: var(--emerald-50); }
+.su-add-listing[hidden] { display: none; }
+.su-add-listing .icon { width: 20px; height: 20px; }
+.su-listing-form { margin: -6px 0 24px; padding: 18px 16px 4px; border-radius: 16px; border: 1.5px solid var(--emerald-100); background: #F6FBF8; }
+.su-listing-form[hidden] { display: none; }
+.su-listing-form h3 { margin: 0 0 14px; font-size: 1.1rem; color: var(--emerald-900); }
+.su-listing-form .field { margin-bottom: 16px; }
+.su-listing-btns-row, .su-listing-form .su-listing-btns { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
+.su-extras { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+.su-extras .su-switch { padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; }
+.su-extras .su-switch:has(input:checked) { border-color: var(--emerald-500); background: var(--emerald-50); }
+
+/* Step 6 */
+.su-pill small { font-family: var(--font-urdu); font-weight: 400; font-size: .82rem; line-height: 1; margin-left: 2px; opacity: .8; }
+.su-tip { margin: -2px 0 10px; }
+.su-work-grid .su-add-work { display: flex; flex-direction: column; gap: 6px; }
+.su-caption { min-height: 40px !important; font-size: .85rem; }
+.su-photo-cap { position: absolute; inset: auto 0 0; padding: 18px 8px 6px; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); color: var(--white); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.su-online { margin: 4px 0 18px; padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; }
+.su-online:has(input:checked) { border-color: var(--emerald-500); background: var(--emerald-50); }
+
+/* Done */
+.su-done { text-align: center; padding-top: 40px; padding-bottom: 36px; }
+.su-done-ring {
+  --p: 0; display: grid; place-content: center; width: 140px; height: 140px; margin: 0 auto 18px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--white) 79%, transparent 80% 100%), conic-gradient(var(--gold-500) calc(var(--p) * 1%), var(--sand) 0);
+}
+.su-done-ring b { font-family: var(--font-display); font-size: 2rem; line-height: 1; color: var(--emerald-900); }
+.su-done-ring small { color: var(--muted); font-weight: 600; }
+.su-done h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 2rem); color: var(--emerald-900); }
+.su-done h2:focus { outline: none; box-shadow: none; }
+.su-done > p { max-width: 52ch; margin: 8px auto 18px; color: var(--ink-soft); }
+.su-done-missing { list-style: none; margin: 0 auto 22px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 640px; }
+.su-done-left { width: 100%; font-weight: 700; color: #8A6A0F; }
+.su-done-missing .chip { cursor: pointer; font: inherit; font-size: .88rem; }
+.su-done-missing .icon { width: 15px; height: 15px; color: var(--gold-600); }
+.su-done-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.su-done-btns [hidden] { display: none; }
+
 /* ---------- Tablet / phone ---------- */
 @media (max-width: 960px) {
   .su-top { padding: 26px 0 30px; }
@@ -251,4 +349,10 @@
   .su-card-foot .btn { justify-content: center; }
   .su-card-foot > span:empty { display: none; }
   .su-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .su-hour { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 12px 14px; }
+  .su-hour-times { grid-column: 1 / -1; }
+  .su-listing { grid-template-columns: minmax(0, 1fr) auto; }
+  .su-listing-btns { grid-column: 1 / -1; }
+  .su-extras { grid-template-columns: 1fr; }
+  .su-done-btns .btn { width: 100%; justify-content: center; }
 }
