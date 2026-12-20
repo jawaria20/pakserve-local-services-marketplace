@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | PakServe</title>
+  <meta name="description" content="Log in to PakServe to book local services, manage your bookings or run your provider profile.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="{{SITE_URL}}/login.html">
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body class="page-auth">
+  <div id="site-header"></div>
+
+  <main id="main" class="auth-band">
+
+    <!-- Left: photo panel with why-PakServe points -->
+    <aside class="auth-side" aria-label="Why PakServe">
+      <div class="auth-side-inner">
+        <p class="auth-kicker"><span lang="ur" dir="rtl">خوش آمدید</span> · Welcome back</p>
+        <h1 class="auth-side-title">Good to see you <em>again.</em></h1>
+        <p class="auth-side-text">Log in to book a trusted local expert, follow your bookings, or manage your provider profile.</p>
+        <ul class="auth-points">
+          <li><span class="auth-point-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield-check"></use></svg></span>
+            <span><b>Approved providers</b>Every profile is checked by our team</span></li>
+          <li><span class="auth-point-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wallet"></use></svg></span>
+            <span><b>Pay after the job</b>No online payment, pay the provider directly</span></li>
+          <li><span class="auth-point-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#star-solid"></use></svg></span>
+            <span><b>Real reviews</b>Only customers with a completed booking can review</span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Right: the forms -->
+    <section class="auth-main">
+      <div class="auth-card">
+
+        <!-- Already logged in -->
+        <div class="auth-panel" data-panel="signed-in" hidden>
+          <span class="auth-big-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check-circle"></use></svg></span>
+          <h2>You are already logged in</h2>
+          <p class="auth-sub" data-signed-in-text></p>
+          <div class="auth-stack">
+            <a class="btn btn-primary btn-lg btn-block" href="/dashboard.html" data-continue><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dashboard"></use></svg>Continue</a>
+            <button type="button" class="btn btn-ghost btn-block" data-auth-logout><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#logout"></use></svg>Log out and use another account</button>
+          </div>
+        </div>
+
+        <!-- Log in -->
+        <div class="auth-panel" data-panel="login" hidden>
+          <span class="auth-big-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#login"></use></svg></span>
+          <h2 id="login-title">Log in to PakServe</h2>
+          <p class="auth-sub">New here? <a href="/register.html" data-register-link>Create a free account</a></p>
+
+          <div class="auth-alert" data-login-alert hidden></div>
+
+          <form class="auth-form" data-login-form novalidate aria-labelledby="login-title">
+            <div class="field" data-field="email">
+              <label for="login-email">Email</label>
+              <div class="input-icon">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg>
+                <input class="input" id="login-email" name="email" type="email" autocomplete="email" inputmode="email"
+                       maxlength="150" placeholder="you@example.com" required aria-describedby="login-email-err">
+              </div>
+              <small class="field-error" id="login-email-err" data-err></small>
+            </div>
+
+            <div class="field" data-field="password">
+              <div class="auth-label-row">
+                <label for="login-password">Password</label>
+                <a href="#forgot" class="auth-small-link" data-show-forgot>Forgot password?</a>
+              </div>
+              <div class="input-icon auth-pass">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg>
+                <input class="input" id="login-password" name="password" type="password" autocomplete="current-password"
+                       maxlength="64" placeholder="Your password" required aria-describedby="login-password-err login-caps">
+                <button type="button" class="auth-eye" data-eye aria-label="Show password" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg>
+                </button>
+              </div>
+              <small class="auth-caps" id="login-caps" data-caps hidden><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#alert"></use></svg>Caps Lock is on</small>
+              <small class="field-error" id="login-password-err" data-err></small>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" data-login-btn>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#login"></use></svg><span>Log in</span>
+            </button>
+          </form>
+
+          <div class="auth-divider"><span>New to PakServe?</span></div>
+          <div class="auth-join">
+            <a class="auth-join-card" href="/register.html?role=consumer" data-join="consumer">
+              <span class="auth-join-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg></span>
+              <span><b>I need a service</b><small>Customer account</small></span>
+            </a>
+            <a class="auth-join-card gold" href="/register.html?role=provider" data-join="provider">
+              <span class="auth-join-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#briefcase"></use></svg></span>
+              <span><b>I offer a service</b><small>Provider account</small></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Forgot password -->
+        <div class="auth-panel" data-panel="forgot" hidden>
+          <span class="auth-big-icon gold"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg></span>
+          <h2 id="forgot-title">Forgot your password?</h2>
+          <p class="auth-sub">Enter your email. We will send you a link to choose a new password.</p>
+
+          <div class="auth-alert" data-forgot-alert hidden></div>
+
+          <form class="auth-form" data-forgot-form novalidate aria-labelledby="forgot-title">
+            <div class="field" data-field="email">
+              <label for="forgot-email">Email</label>
+              <div class="input-icon">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg>
+                <input class="input" id="forgot-email" name="email" type="email" autocomplete="email" inputmode="email"
+                       maxlength="150" placeholder="you@example.com" required aria-describedby="forgot-email-err">
+              </div>
+              <small class="field-error" id="forgot-email-err" data-err></small>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block" data-forgot-btn>
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg><span>Send reset link</span>
+            </button>
+          </form>
+          <p class="auth-back"><a href="#" data-show-login><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"></use></svg>Back to log in</a></p>
+        </div>
+
+        <!-- Loading -->
+        <div class="auth-panel auth-loading" data-panel="loading">
+          <div class="spinner" role="status" aria-label="Loading"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>
