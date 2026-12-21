@@ -5,6 +5,7 @@ const reportService = require('../services/report.service');
 const admin = require('../services/admin.service');
 const bookings = require('../services/booking.service');
 const reviews = require('../services/review.service');
+const payments = require('../services/payment.service');
 const { sendSuccess } = require('../utils/response');
 
 async function listProviders(req, res) {
@@ -43,8 +44,23 @@ async function reactivate(req, res) {
 async function stats(req, res) { sendSuccess(res, await admin.stats()); }
 
 async function listBookings(req, res) {
-  const { status, page, limit } = matchedData(req, { locations: ['query'] });
-  sendSuccess(res, await bookings.listAll({ status: status || null, page: page || 1, limit: limit || 20 }));
+  const { status, from, to, page, limit } = matchedData(req, { locations: ['query'] });
+  sendSuccess(res, await bookings.listAll({ status: status || null, from: from || null, to: to || null, page: page || 1, limit: limit || 20 }));
+}
+
+async function listListings(req, res) {
+  const { status, q, page, limit } = matchedData(req, { locations: ['query'] });
+  sendSuccess(res, await admin.listAllListings({ status: status || null, q: q || null, page: page || 1, limit: limit || 20 }));
+}
+
+async function hideListing(req, res) {
+  await admin.setListingHidden(req.user.user_id, req.params.id, true, req.body.reason);
+  sendSuccess(res, null, 200, 'Listing hidden.');
+}
+
+async function unhideListing(req, res) {
+  await admin.setListingHidden(req.user.user_id, req.params.id, false);
+  sendSuccess(res, null, 200, 'Listing shown again.');
 }
 
 async function listReviews(req, res) {
@@ -77,8 +93,14 @@ async function resolveReport(req, res) {
   sendSuccess(res, await reportService.resolve(req.user, req.params.id, req.body.note), 200, 'Report resolved.');
 }
 
+async function listPayments(req, res) {
+  const { status, page, limit } = matchedData(req, { locations: ['query'] });
+  sendSuccess(res, await payments.listAll({ status: status || null, page: page || 1, limit: limit || 20 }));
+}
+
 module.exports = {
+  listPayments,
   listProviders, getProvider, approve, reject, listUsers, suspend, reactivate,
   stats, listBookings, listReviews, hideReview, unhideReview, auditLog,
-  listReports, resolveReport
+  listReports, resolveReport, listListings, hideListing, unhideListing
 };

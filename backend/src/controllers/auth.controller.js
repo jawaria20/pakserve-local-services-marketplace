@@ -90,7 +90,20 @@ async function resetPassword(req, res) {
   sendSuccess(res, null, 200, 'Password changed. Please log in with your new password.');
 }
 
+async function updateMe(req, res) {
+  const { matchedData } = require('express-validator');
+  const data = matchedData(req, { locations: ['body'] });
+  sendSuccess(res, await auth.updateMe(req.user.user_id, data), 200, 'Your details are saved.');
+}
+
+async function changePassword(req, res) {
+  const token = await auth.changePassword(req.user.user_id, req.body.current_password, req.body.new_password);
+  res.cookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: COOKIE_MAX_AGE_MS });
+  sendSuccess(res, null, 200, 'Password changed. Other devices have been logged out.');
+}
+
 module.exports = {
+  updateMe, changePassword,
   registerConsumer, registerProvider, verifyEmail, resendVerification,
   login, logout, me, session, forgotPassword, resetPassword
 };

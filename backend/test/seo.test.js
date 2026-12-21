@@ -82,6 +82,10 @@ test('S6 sitemap.xml lists only pages that really exist', async () => {
   const locs = [...r.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/&amp;/g, '&'));
   assert.ok(locs.includes(`${SITE}/`), 'home page listed');
   for (const loc of locs) {
+    if (new URL(loc).pathname.startsWith('/services')) {          // built by the server (Module 15)
+      assert.equal((await get(new URL(loc).pathname)).status, 200, `sitemap lists ${loc} but it does not open`);
+      continue;
+    }
     const file = new URL(loc).pathname === '/' ? 'index.html' : new URL(loc).pathname.slice(1);
     assert.ok(fs.existsSync(path.join(FRONTEND, file)), `sitemap lists ${loc} but ${file} does not exist`);
   }

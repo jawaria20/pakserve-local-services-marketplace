@@ -41,6 +41,9 @@ router.post('/bookings/:id/accept',   bookingRules.id, validate, b.providerActio
 router.post('/bookings/:id/start',    bookingRules.id, validate, b.providerAction('start'));
 router.post('/bookings/:id/complete', bookingRules.id, validate, b.providerAction('complete'));
 router.post('/bookings/:id/cancel',   bookingRules.providerCancel, validate, b.providerAction('cancel'));
+router.post('/bookings/:id/payment-request', bookingRules.payRequest, validate, b.payRequest);   // Module 14
+router.post('/bookings/:id/payment-cancel',  bookingRules.id, validate, b.payCancel);
+router.post('/bookings/:id/payment-cash',    bookingRules.id, validate, b.payCash);
 
 router.get('/reviews',                b.providerReviews);
 router.post('/reviews/:id/respond',   bookingRules.respond, validate, b.respond);

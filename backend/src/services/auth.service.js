@@ -179,6 +179,37 @@ async function getMe(userId) {
   return me;
 }
 
+// --- My account (FR-AUTH-08) --------------------------------------------------
+
+// Name, mobile and city. Email is the login and stays as it is.
+async function updateMe(userId, { full_name, phone, city }) {
+  const sets = [];
+  const params = [];
+  if (full_name !== undefined) { sets.push('full_name = ?'); params.push(full_name); }
+  if (phone !== undefined) { sets.push('phone = ?'); params.push(phone); }
+  if (city !== undefined) { sets.push('city = ?'); params.push(city); }
+  if (sets.length) await pool.query(`UPDATE users SET ${sets.join(', ')} WHERE user_id = ?`, [...params, userId]);
+  return getMe(userId);
+}
+
+// Needs the current password. Other devices are logged out because the
+// password fingerprint in their login token no longer matches; this
+// device gets a fresh token.
+async function changePassword(userId, currentPassword, newPassword) {
+  const [rows] = await pool.query('SELECT user_id, role, password_hash FROM users WHERE user_id = ?', [userId]);
+  const user = rows[0];
+  if (!user || !(await bcrypt.compare(currentPassword, user.password_hash))) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Some fields need attention.', { current_password: 'Current password is not correct' });
+  }
+  if (currentPassword === newPassword) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Some fields need attention.', { new_password: 'Choose a password different from the current one' });
+  }
+  const hash = await bcrypt.hash(newPassword, settings.BCRYPT_COST);
+  await pool.query('UPDATE users SET password_hash = ? WHERE user_id = ?', [hash, userId]);
+  await pool.query("DELETE FROM auth_tokens WHERE user_id = ? AND purpose = 'reset_password' AND used_at IS NULL", [userId]);
+  return createLoginToken({ ...user, password_hash: hash });
+}
+
 // --- Password reset ---------------------------------------------------------
 
 async function createResetToken(userId) {
@@ -207,5 +238,5 @@ async function resetPassword(raw, newPassword) {
 
 module.exports = {
   passwordVersion, registerConsumer, registerProvider, createVerificationToken, verifyEmail,
-  login, findUserByEmail, getMe, createResetToken, resetPassword
+  login, findUserByEmail, getMe, createResetToken, resetPassword, updateMe, changePassword
 };

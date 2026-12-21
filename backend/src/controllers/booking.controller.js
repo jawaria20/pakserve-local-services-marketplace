@@ -6,6 +6,7 @@ const bookings = require('../services/booking.service');
 const reviews = require('../services/review.service');
 const notifications = require('../services/notification.service');
 const { sendSuccess } = require('../utils/response');
+const payments = require('../services/payment.service');
 
 const q = (req) => matchedData(req, { locations: ['query'] }); // converted query values
 
@@ -56,7 +57,26 @@ async function notificationReadAll(req, res) {
   sendSuccess(res, { updated: await notifications.markAllRead(req.user.user_id) }, 200, 'All marked as read.');
 }
 
+// --- Payments (Module 14) -------------------------------------------------------
+async function payOnline(req, res) {
+  const r = await payments.payOnline(req.user.user_id, req.params.id, req.body);
+  sendSuccess(res, { receipt: r, booking: await bookings.getForConsumer(req.user.user_id, req.params.id) }, 200, 'Payment successful.');
+}
+async function payRequest(req, res) {
+  await payments.request(pid(req), req.params.id, req.body.amount);
+  sendSuccess(res, await bookings.getForProvider(pid(req), req.params.id), 200, 'Payment request sent to the customer.');
+}
+async function payCancel(req, res) {
+  await payments.cancelRequest(pid(req), req.params.id);
+  sendSuccess(res, await bookings.getForProvider(pid(req), req.params.id), 200, 'Payment request withdrawn.');
+}
+async function payCash(req, res) {
+  await payments.confirmCash(pid(req), req.params.id);
+  sendSuccess(res, await bookings.getForProvider(pid(req), req.params.id), 200, 'Cash payment recorded.');
+}
+
 module.exports = {
+  payOnline, payRequest, payCancel, payCash,
   create, myList, myOne, consumerCancel, review,
   providerList, providerOne, providerAction, providerReviews, respond,
   notificationList, notificationRead, notificationReadAll

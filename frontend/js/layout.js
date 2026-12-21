@@ -74,6 +74,7 @@ function userActions(me) {
           <span class="badge badge-gold">${ROLE_LABEL[me.role] || me.role}</span>
         </div>
         <a class="menu-item" href="/dashboard.html">${icon('dashboard')}<span>My dashboard</span></a>
+        <a class="menu-item" href="/account.html">${icon('user')}<span>My account</span></a>
         <button class="menu-item" type="button" data-logout>${icon('logout')}<span>Log out</span></button>
       </div>
     </div>`;
@@ -82,6 +83,7 @@ function userActions(me) {
 function mobileActions(me) {
   return me
     ? `<a class="btn btn-outline btn-block" href="/dashboard.html">${icon('dashboard')}My dashboard</a>
+       <a class="btn btn-ghost btn-block" href="/account.html">${icon('user')}My account</a>
        <button class="btn btn-ghost btn-block" type="button" data-logout>${icon('logout')}Log out</button>`
     : `<a class="btn btn-outline btn-block" href="/login.html">${icon('login')}Log in</a>
        <a class="btn btn-gold btn-block" href="/register.html">Sign up free</a>`;
@@ -99,7 +101,7 @@ function footerHTML() {
         </a>
         <p>Trusted local services, one search away. Find approved electricians, plumbers, tutors and more across Pakistan.</p>
         <p class="urdu footer-urdu" lang="ur">بھروسے مند مقامی خدمات، بس ایک تلاش کی دوری پر</p>
-        <p class="footer-note">${icon('wallet', 'icon-sm')} You pay the provider directly, after the job is done.</p>
+        <p class="footer-note">${icon('wallet', 'icon-sm')} You pay after the job is done: online or in cash.</p>
       </div>
       <div>
         <h4>Popular services</h4>
@@ -112,16 +114,17 @@ function footerHTML() {
       <div>
         <h4>PakServe</h4>
         <ul>
+          <li><a href="/services">All services</a></li>
+          <li><a href="/about.html">About PakServe</a></li>
           <li><a href="/#how-it-works">How it works</a></li>
           <li><a href="/register.html?role=provider">Become a provider</a></li>
-          <li><a href="/login.html">Log in</a></li>
-          <li><a href="mailto:pakservemarketplace@gmail.com">${icon('mail', 'icon-sm')}Contact us</a></li>
+          <li><a href="/contact.html">${icon('mail', 'icon-sm')}Contact us</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <div class="container flex between flex-wrap">
-        <span>© ${new Date().getFullYear()} PakServe. All rights reserved.</span>
+        <span>© ${new Date().getFullYear()} PakServe. All rights reserved. · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></span>
         <span class="muted-light">Every provider is reviewed by our team before appearing in search.</span>
       </div>
     </div>

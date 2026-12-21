@@ -257,10 +257,10 @@ async function setServiceAreas(providerId, cities) {
 async function listListings(providerId) {
   const [rows] = await pool.query(
     `SELECT sl.listing_id, sl.category_id, c.name AS category_name, sl.title, sl.description,
-            sl.price_min, sl.price_max, sl.duration_estimate, sl.is_active, sl.created_at
+            sl.price_min, sl.price_max, sl.duration_estimate, sl.is_active, sl.admin_hidden, sl.admin_hidden_reason, sl.created_at
      FROM service_listings sl JOIN categories c ON c.category_id = sl.category_id
      WHERE sl.provider_id = ? ORDER BY sl.is_active DESC, sl.created_at DESC`, [providerId]);
-  return rows.map(r => ({ ...r, price_min: Number(r.price_min), price_max: Number(r.price_max), is_active: Boolean(r.is_active) }));
+  return rows.map(r => ({ ...r, price_min: Number(r.price_min), price_max: Number(r.price_max), is_active: Boolean(r.is_active), admin_hidden: Boolean(r.admin_hidden) }));
 }
 
 async function getListing(conn, providerId, listingId) {
@@ -309,6 +309,10 @@ async function updateListing(providerId, listingId, changes) {
     };
     if (changes.category_id !== undefined) await assertOwnCategory(conn, providerId, next.category_id);
     assertPrices(next.price_min, next.price_max);
+    // A listing taken down by an admin stays off until the admin shows it again (FR-ADMIN-04)
+    if (current.admin_hidden && next.is_active) {
+      throw new AppError(409, 'HIDDEN_BY_ADMIN', `An admin took this service off the site: ${current.admin_hidden_reason || 'no reason given'}. Please contact PakServe support.`);
+    }
     await conn.query(
       `UPDATE service_listings SET category_id = ?, title = ?, description = ?, price_min = ?, price_max = ?,
               duration_estimate = ?, is_active = ? WHERE listing_id = ? AND provider_id = ?`,

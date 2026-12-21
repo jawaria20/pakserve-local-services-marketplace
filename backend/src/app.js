@@ -9,11 +9,17 @@ const helmet = require('helmet');
 
 const apiRoutes = require('./routes');
 const seoRoutes = require('./routes/seo.routes');
+const landingRoutes = require('./routes/landing.routes');
 const requestLogger = require('./middleware/requestLogger');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
+
+// On the live server Nginx sits in front of Node (HTTPS). TRUST_PROXY=1
+// lets Express read the visitor's real IP address from Nginx, so the
+// rate limits count each visitor separately (Module 15).
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
 
 // 1. Security headers. Helmet's Content Security Policy blocks inline
 //    <script> code, so all page scripts must be in .js files (CR-19).
@@ -37,6 +43,7 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), { inde
 
 // 7. SEO basics: pages with the site address filled in, robots.txt, sitemap.xml.
 app.use(seoRoutes);
+app.use(landingRoutes);   // /services/... SEO pages (EN-02)
 
 // 8. The website: files in the frontend folder (Module 6 onward).
 app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));

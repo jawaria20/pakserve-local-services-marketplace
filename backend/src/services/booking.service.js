@@ -12,8 +12,8 @@
 //
 // Each change is ONE UPDATE that only matches the allowed old status,
 // so two clicks at the same moment cannot both succeed.
-// Payment is settled directly between consumer and provider (decision
-// of 16 Dec); PakServe records the booking, not the money.
+// Payment (Module 14, payment.service.js): once work has started the
+// provider asks for the amount; the customer pays online or in cash.
 
 const pool = require('../config/db');
 const AppError = require('../utils/AppError');
@@ -44,14 +44,17 @@ const BOOKING_SELECT = `
          sl.listing_id, sl.title AS listing_title, sl.price_min, sl.price_max, c.name AS category_name,
          pp.provider_id, pu.full_name AS provider_name, pu.phone AS provider_phone,
          cu.user_id AS consumer_id, cu.full_name AS consumer_name, cu.phone AS consumer_phone,
-         r.review_id, r.rating AS review_rating
+         r.review_id, r.rating AS review_rating,
+         pay.amount AS pay_amount, pay.status AS pay_status, pay.method AS pay_method, pay.platform_fee AS pay_fee,
+         pay.is_test AS pay_test, pay.gateway_ref AS pay_ref, pay.paid_at AS pay_paid_at, pay.requested_at AS pay_requested_at
   FROM bookings b
   JOIN service_listings sl ON sl.listing_id = b.listing_id
   JOIN categories c ON c.category_id = sl.category_id
   JOIN provider_profiles pp ON pp.provider_id = b.provider_id
   JOIN users pu ON pu.user_id = pp.user_id
   JOIN users cu ON cu.user_id = b.consumer_id
-  LEFT JOIN reviews r ON r.booking_id = b.booking_id`;
+  LEFT JOIN reviews r ON r.booking_id = b.booking_id
+  LEFT JOIN payments pay ON pay.booking_id = b.booking_id`;
 
 function shape(row) {
   const contactShared = ['accepted', 'in_progress', 'completed'].includes(row.status);
@@ -71,7 +74,11 @@ function shape(row) {
     provider: { provider_id: row.provider_id, name: row.provider_name, phone: contactShared ? row.provider_phone : null },
     consumer: { name: row.consumer_name, phone: contactShared ? row.consumer_phone : null },
     review: row.review_id ? { review_id: row.review_id, rating: row.review_rating } : null,
-    can_review: row.status === 'completed' && !row.review_id
+    can_review: row.status === 'completed' && !row.review_id,
+    payment: row.pay_status && row.pay_status !== 'cancelled' ? {
+      amount: Number(row.pay_amount), status: row.pay_status, method: row.pay_method,
+      platform_fee: Number(row.pay_fee), is_test: Boolean(row.pay_test), ref: row.pay_ref, paid_at: row.pay_paid_at, requested_at: row.pay_requested_at
+    } : null
   };
 }
 
@@ -174,8 +181,13 @@ async function providerAction(providerId, bookingId, action, reason) {
 
 // --- Admin (read only) ---------------------------------------------------------------
 
-async function listAll({ status, page = 1, limit = 20 }) {
-  return list('1 = 1', [], { status, page, limit });
+async function listAll({ status, from, to, page = 1, limit = 20 }) {
+  // from / to are dates ("2026-12-22"); "to" includes the whole day
+  const where = ['1 = 1'];
+  const params = [];
+  if (from) { where.push('b.preferred_datetime >= ?'); params.push(`${from} 00:00:00`); }
+  if (to) { where.push('b.preferred_datetime < DATE_ADD(?, INTERVAL 1 DAY)'); params.push(to); }
+  return list(where.join(' AND '), params, { status, page, limit });
 }
 
 // --- Shared helpers -------------------------------------------------------------------

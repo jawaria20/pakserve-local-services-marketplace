@@ -6,8 +6,10 @@ import { api } from './api.js';
 import { esc, icon, categoryIcon, categoryUrdu, sortCategories } from './ui.js';
 import { providerCard, joinCard } from './provider-card.js';
 import { enhanceCityPicker, enhanceServiceSuggest } from './search-widgets.js';
+import { mountAssistant } from './assistant.js';
 
 renderLayout();
+mountAssistant(document.querySelector('.assist'));
 
 enhanceCityPicker(document.querySelector('[data-cities]'));
 

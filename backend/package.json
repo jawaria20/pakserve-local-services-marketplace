@@ -4,7 +4,7 @@
   "description": "",
   "main": "src/server.js",
   "scripts": {
-    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 test/auth.test.js test/categories.test.js test/provider.test.js test/search-admin.test.js test/bookings.test.js test/seo.test.js test/profile-v2.test.js",
+    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 test/auth.test.js test/categories.test.js test/provider.test.js test/search-admin.test.js test/bookings.test.js test/seo.test.js test/profile-v2.test.js test/admin-tools.test.js test/payments.test.js test/live-ready.test.js test/assistant.test.js",
     "db:test": "node --env-file-if-exists=.env scripts/test-db.js",
     "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js",
     "seed:demo-extras": "node --env-file-if-exists=.env scripts/seed-demo-extras.js",

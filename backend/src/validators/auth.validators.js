@@ -56,4 +56,21 @@ const emailOnly = [email()];
 
 const resetPassword = [...tokenOnly, newPassword()];
 
-module.exports = { registerConsumer, registerProvider, login, tokenOnly, emailOnly, resetPassword };
+const updateMe = [
+  body('full_name').optional().isString().trim()
+    .isLength({ min: 3, max: 100 }).withMessage('Full name must be 3 to 100 characters'),
+  body('phone').optional().isString().trim()
+    .matches(/^03[0-9]{9}$/).withMessage('Phone must look like 03001234567'),
+  body('city').optional().isString().trim()
+    .isIn(CITIES).withMessage('Choose a city from the list'),
+  body().custom(b => b && ['full_name', 'phone', 'city'].some(k => b[k] !== undefined))
+    .withMessage('Send at least one of: full_name, phone, city')
+];
+
+const changePassword = [
+  body('current_password').isString().notEmpty().withMessage('Enter your current password')
+    .isLength({ max: 64 }).withMessage('Current password is not correct'),
+  newPassword('new_password')
+];
+
+module.exports = { updateMe, changePassword, registerConsumer, registerProvider, login, tokenOnly, emailOnly, resetPassword };

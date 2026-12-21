@@ -32,11 +32,19 @@ router.post('/users/:id/reactivate',  adminRules.reactivate, validate, admin.rea
 
 // Dashboard numbers, bookings overview, reviews, audit log
 router.get('/stats',                  admin.stats);
-router.get('/bookings',               bookingRules.list, validate, admin.listBookings);
+router.get('/bookings',               bookingRules.adminBookings, validate, admin.listBookings);
 router.get('/reviews',                bookingRules.adminReviews, validate, admin.listReviews);
 router.post('/reviews/:id/hide',      bookingRules.hideReview, validate, admin.hideReview);
 router.post('/reviews/:id/unhide',    bookingRules.id, validate, admin.unhideReview);
 router.get('/audit-log',              bookingRules.auditLog, validate, admin.auditLog);
+
+// Service listings: take down / show again (FR-ADMIN-04, migration 003)
+router.get('/listings',               adminRules.listListings, validate, admin.listListings);
+router.post('/listings/:id/hide',     adminRules.hideListing, validate, admin.hideListing);
+router.post('/listings/:id/unhide',   adminRules.id, validate, admin.unhideListing);
+
+// Payments overview (Module 14, read only)
+router.get('/payments',               adminRules.listPayments, validate, admin.listPayments);
 
 // Profile reports ("Report this profile")
 router.get('/reports',                adminRules.listReports, validate, admin.listReports);

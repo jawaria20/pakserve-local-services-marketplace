@@ -35,7 +35,26 @@ const resolveReport = [
   body('note').optional({ values: 'null' }).isString().trim().isLength({ max: 200 }).withMessage('Note must be at most 200 characters')
 ];
 
+const LISTING_STATUSES = ['live', 'off', 'hidden'];
+const listListings = [
+  query('page').optional().isInt({ min: 1, max: 1000 }).withMessage('page must be 1 or more').toInt(),
+  query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('limit must be 1 to 100').toInt(),
+  query('status').optional({ values: 'falsy' }).isIn(LISTING_STATUSES).withMessage(`status must be one of: ${LISTING_STATUSES.join(', ')}`),
+  query('q').optional({ values: 'falsy' }).isString().trim().isLength({ max: 100 }).withMessage('Search text is too long')
+];
+const hideListing = [
+  param('id').isInt({ min: 1 }).withMessage('Id must be a positive number').toInt(),
+  body('reason').isString().withMessage('Write a reason').trim().isLength({ min: 10, max: 255 }).withMessage('The reason must be 10 to 255 characters')
+];
+
+const listPayments = [
+  query('page').optional().isInt({ min: 1, max: 1000 }).withMessage('page must be 1 or more').toInt(),
+  query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('limit must be 1 to 100').toInt(),
+  query('status').optional({ values: 'falsy' }).isIn(['requested', 'paid', 'cancelled']).withMessage('status must be requested, paid or cancelled')
+];
+
 module.exports = {
+  listPayments, listListings, hideListing,
   id, listProviders, listUsers,
   reject: [...id, reason(true)],
   suspend: [...id, reason(true)],

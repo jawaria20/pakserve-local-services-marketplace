@@ -3,6 +3,7 @@
 // cancel, call / WhatsApp the provider, and rate finished jobs.
 
 import { api } from './api.js';
+import { consumerPayment, payDialog } from './payments-ui.js';
 import { esc, icon, rupees, toast } from './ui.js';
 import {
   $, $$, STATUS, statusBadge, formatWhen, whenHint, priceRange, whatsappLink, stars,
@@ -33,7 +34,7 @@ function frame() {
         <div>
           <p class="db-kicker"><span lang="ur" dir="rtl">السلام علیکم</span> · My PakServe</p>
           <h1>Welcome, ${esc(first)}</h1>
-          <p class="db-top-text">Follow your bookings here. You pay the provider directly after the job.</p>
+          <p class="db-top-text">Follow your bookings here. You pay after the job: online (JazzCash, Easypaisa) or in cash.</p>
         </div>
         <div class="db-top-btns">
           <a class="btn btn-gold" href="/search.html">${icon('search')}Book a service</a>
@@ -67,7 +68,7 @@ function frame() {
               <ol class="db-how">
                 <li><span><b>Send a request</b> to a provider</span></li>
                 <li><span><b>Provider accepts</b>, you get their number</span></li>
-                <li><span><b>Work is done</b>, you pay them directly</span></li>
+                <li><span><b>Work is done</b>, you pay online or in cash</span></li>
                 <li><span><b>Rate the job</b> to help others</span></li>
               </ol>
             </div>
@@ -154,6 +155,7 @@ function bookingCard(b) {
           <a class="btn btn-sm btn-outline" href="tel:${esc(phone)}">${icon('phone')}Call ${esc(phone)}</a>
           ${wa ? `<a class="btn btn-sm db-wa" href="${esc(wa)}" target="_blank" rel="noopener">${icon('message-circle')}WhatsApp</a>` : ''}
         </div>` : ''}
+        ${consumerPayment(b)}
         ${note}
       </div>
       ${actions.length ? `<div class="db-booking-actions">${actions.join('')}</div>` : ''}
@@ -281,6 +283,13 @@ export async function render(el, user) {
     if (!card) return;
     const id = Number(card.dataset.booking);
     if (e.target.closest('[data-cancel-btn]')) cancel(id);
+    if (e.target.closest('[data-pay-btn]')) {
+      try {
+        const b = await api(`/api/bookings/${id}`);
+        const receipt = await payDialog(b);
+        if (receipt) { toast(`Paid ${rupees(receipt.amount)}. Receipt ${receipt.ref}.`); await refresh(); }
+      } catch (er) { toast(er.message, 'danger'); }
+    }
     if (e.target.closest('[data-review-btn]')) {
       const title = $('h3', card).textContent;
       const provider = $('.db-booking-cat a', card).textContent;

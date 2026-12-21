@@ -11,8 +11,11 @@ const TABS = [
   ['providers', 'briefcase', 'Providers'],
   ['reports', 'flag', 'Reports'],
   ['reviews', 'star', 'Reviews'],
+  ['listings', 'store', 'Listings'],
+  ['categories', 'dashboard', 'Categories'],
   ['users', 'users', 'Users'],
   ['bookings', 'calendar-check', 'Bookings'],
+  ['payments', 'wallet', 'Payments'],
   ['log', 'shield-check', 'Activity log']
 ];
 const REASONS = {
@@ -22,7 +25,9 @@ const REASONS = {
 const ACTIONS = {
   approve_provider: 'Approved provider', reject_provider: 'Rejected provider', suspend_user: 'Suspended user',
   reactivate_user: 'Reactivated user', hide_review: 'Hid review', unhide_review: 'Showed review',
-  resolve_report: 'Resolved report', create_category: 'Added category', update_category: 'Changed category'
+  resolve_report: 'Resolved report', create_category: 'Added category', update_category: 'Changed category',
+  activate_category: 'Switched category on', deactivate_category: 'Switched category off',
+  hide_listing: 'Took listing down', unhide_listing: 'Showed listing again'
 };
 
 const st = {
@@ -31,7 +36,10 @@ const st = {
   reports: { status: 'open' },
   reviews: { hidden: '', page: 1 },
   users: { role: '', active: '', q: '', page: 1 },
-  bookings: { status: '', page: 1 },
+  bookings: { status: '', from: '', to: '', page: 1 },
+  listings: { status: '', q: '', page: 1 },
+  payments: { status: '', page: 1 },
+  categories: {},
   log: { page: 1 }
 };
 let root, me, stats, openReports = 0;
@@ -260,6 +268,8 @@ async function paneBookings() {
   const f = st.bookings;
   const q = new URLSearchParams({ page: f.page, limit: 15 });
   if (f.status) q.set('status', f.status);
+  if (f.from) q.set('from', f.from);
+  if (f.to) q.set('to', f.to);
   const data = await api(`/api/admin/bookings?${q}`);
   const rows = data.results.map(b => `<tr>
     <td><b>#${b.booking_id}</b></td>
@@ -269,9 +279,128 @@ async function paneBookings() {
     <td>${esc(formatWhen(b.preferred_datetime))}</td>
     <td>${statusBadge(b.status)}${b.review ? `<small>${stars(b.review.rating)}</small>` : ''}</td>
   </tr>`);
-  return `<div class="db-toolbar">${chips('bookings.status', [['', 'All'], ['pending', 'New'], ['accepted', 'Accepted'], ['in_progress', 'In progress'], ['completed', 'Completed'], ['cancelled', 'Cancelled']], f.status)}</div>
-    <p class="ad-hint">${icon('info')}Read only. Customers pay providers directly; PakServe does not handle money.</p>
+  return `<div class="db-toolbar">${chips('bookings.status', [['', 'All'], ['pending', 'New'], ['accepted', 'Accepted'], ['in_progress', 'In progress'], ['completed', 'Completed'], ['cancelled', 'Cancelled']], f.status)}
+      <form class="ad-dates" data-dates aria-label="Filter by job date">
+        <label>From<input class="input" type="date" name="from" value="${esc(f.from)}"></label>
+        <label>To<input class="input" type="date" name="to" value="${esc(f.to)}"></label>
+        <button type="submit" class="btn btn-sm btn-primary">Show</button>
+        ${f.from || f.to ? '<button type="button" class="btn btn-sm btn-ghost" data-clear-dates>Clear dates</button>' : ''}
+      </form></div>
+    <p class="ad-hint">${icon('info')}Dates are the day of the job. ${data.total} booking${data.total === 1 ? '' : 's'} found.</p>
     ${rows.length ? table(['#', 'Service', 'Customer', 'Provider', 'When', 'Status'], rows) + pager(data.page, data.pages) : emptyState('calendar', 'No bookings', 'Bookings appear here when customers book providers.')}`;
+}
+
+
+// ---------- listings (FR-ADMIN-04) ----------
+async function paneListings() {
+  const f = st.listings;
+  const q = new URLSearchParams({ page: f.page, limit: 12 });
+  if (f.status) q.set('status', f.status);
+  if (f.q) q.set('q', f.q);
+  const data = await api(`/api/admin/listings?${q}`);
+  const badge = (l) => l.admin_hidden ? `<span class="db-badge db-badge-danger">${icon('lock')}Taken down</span>`
+    : !l.is_active ? `<span class="db-badge db-badge-muted">${icon('eye-off')}Off by provider</span>`
+    : l.provider_status !== 'approved' ? `<span class="db-badge db-badge-gold">${icon('clock')}Provider not approved</span>`
+    : `<span class="db-badge db-badge-success">${icon('check')}Live</span>`;
+  const rows = data.results.map(l => `
+    <article class="ad-row ${l.admin_hidden ? 'is-hidden' : ''}">
+      <span class="ad-avatar">${icon('store')}</span>
+      <div class="ad-row-main">
+        <b>${esc(l.title)} <span class="ad-price">${esc(priceRange(l))}</span></b>
+        <small>${esc(l.category)} · <a href="/provider.html?id=${l.provider_id}" target="_blank" rel="noopener">${esc(l.provider_name)}</a> · ${esc(l.city || '')}${l.duration_estimate ? ` · ${esc(l.duration_estimate)}` : ''}</small>
+        ${l.description ? `<p>${esc(l.description.length > 160 ? l.description.slice(0, 157) + '…' : l.description)}</p>` : ''}
+        ${l.admin_hidden ? `<small class="ad-warn">Reason: ${esc(l.admin_hidden_reason || '')}</small>` : ''}
+      </div>
+      ${badge(l)}
+      ${l.admin_hidden
+        ? `<button type="button" class="btn btn-sm btn-outline" data-unhide-listing="${l.listing_id}" data-title="${esc(l.title)}">Show again</button>`
+        : `<button type="button" class="btn btn-sm btn-ghost db-danger-text" data-hide-listing="${l.listing_id}" data-title="${esc(l.title)}">Take down…</button>`}
+    </article>`);
+  return `<div class="db-toolbar">
+      ${chips('listings.status', [['', 'All'], ['live', 'Live'], ['off', 'Off by provider'], ['hidden', 'Taken down']], f.status)}
+      ${searchBox(f.q, 'Service, provider or category')}
+    </div>
+    <p class="ad-hint">${icon('info')}Take down a service that has wrong prices, misleading words or breaks the rules. The provider is told why and cannot switch it back on until you show it again.</p>
+    ${rows.length ? `<div class="ad-list">${rows.join('')}</div>${pager(data.page, data.pages)}`
+      : emptyState('store', 'No listings found', 'Try another filter or search.')}`;
+}
+
+// ---------- categories (FR-ADMIN-07) ----------
+async function paneCategories() {
+  const cats = await api('/api/admin/categories');
+  const blocks = cats.map(p => `
+    <section class="ad-cat ${p.is_active ? '' : 'ad-off'}">
+      <header class="ad-cat-head">
+        <b>${esc(p.name)}</b>
+        <small>${p.subcategories.length} services · ${p.providers} providers</small>
+        ${p.is_active ? '' : `<span class="db-badge db-badge-muted">${icon('eye-off')}Off</span>`}
+        <span class="ad-cat-btns">
+          <button type="button" class="btn btn-sm btn-outline" data-add-sub="${p.category_id}" data-name="${esc(p.name)}">${icon('plus')}Add service</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-rename-cat="${p.category_id}" data-name="${esc(p.name)}">${icon('pencil')}Rename</button>
+          <button type="button" class="btn btn-sm btn-ghost ${p.is_active ? 'db-danger-text' : ''}" data-toggle-cat="${p.category_id}" data-on="${p.is_active ? 1 : 0}" data-name="${esc(p.name)}">${p.is_active ? 'Switch off…' : 'Switch on'}</button>
+        </span>
+      </header>
+      <ul class="ad-cat-subs">${p.subcategories.map(c => `
+        <li class="${c.is_active ? '' : 'is-off'}"><span title="${esc(c.name)}">${esc(c.name)}</span><small>${c.listings}</small>
+          <button type="button" class="ad-link-btn" data-rename-cat="${c.category_id}" data-name="${esc(c.name)}">Rename</button>
+          <button type="button" class="ad-link-btn ${c.is_active ? 'danger' : ''}" data-toggle-cat="${c.category_id}" data-on="${c.is_active ? 1 : 0}" data-name="${esc(c.name)}">${c.is_active ? 'Off' : 'On'}</button>
+        </li>`).join('') || '<li class="db-muted">No services yet</li>'}</ul>
+    </section>`);
+  return `<div class="db-toolbar"><button type="button" class="btn btn-sm btn-primary" data-add-main>${icon('plus')}Add main category</button></div>
+    <p class="ad-hint">${icon('info')}Categories are never deleted, because providers and bookings point to them. Switch one off to hide it from customers. The small number is how many listings use the service.</p>
+    ${blocks.join('')}`;
+}
+
+// A small dialog with one text box (category names)
+function askName({ title, text, value = '', confirm = 'Save' }) {
+  return new Promise(resolve => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'db-dialog';
+    dlg.innerHTML = `<form method="dialog" class="db-dialog-form" novalidate>
+      <h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}
+      <label class="field"><span>Name</span><input class="input" name="name" maxlength="80" value="${esc(value)}" required>
+        <small class="field-error" data-err></small></label>
+      <div class="db-dialog-btns"><button type="button" class="btn btn-ghost" data-cancel>Go back</button><button type="submit" class="btn btn-primary">${esc(confirm)}</button></div>
+    </form>`;
+    document.body.append(dlg);
+    const f = dlg.querySelector('form');
+    let answer = null;
+    dlg.querySelector('[data-cancel]').addEventListener('click', () => dlg.close());
+    f.addEventListener('submit', e => {
+      const v = f.name.value.trim();
+      if (v.length < 2) { e.preventDefault(); dlg.querySelector('[data-err]').innerHTML = `${icon('alert', 'icon-sm')}Name must be 2 to 80 characters`; f.name.focus(); return; }
+      answer = v;
+    });
+    dlg.addEventListener('close', () => { dlg.remove(); resolve(answer); });
+    dlg.showModal();
+    f.name.select();
+  });
+}
+
+// ---------- payments (Module 14, read only) ----------
+async function panePayments() {
+  const f = st.payments;
+  const q = new URLSearchParams({ page: f.page, limit: 15 });
+  if (f.status) q.set('status', f.status);
+  const d = await api(`/api/admin/payments?${q}`);
+  const t = d.totals;
+  const M = { jazzcash: 'JazzCash', easypaisa: 'Easypaisa', cash: 'Cash' };
+  const SB = { requested: ['gold', 'clock', 'Waiting'], paid: ['success', 'check', 'Paid'], cancelled: ['muted', 'close', 'Withdrawn'] };
+  const rows = d.results.map(p => { const [tone, ic, label] = SB[p.status]; return `<tr>
+    <td><b>#${p.booking_id}</b><small>${esc(p.title)}</small></td>
+    <td>${esc(p.consumer_name)}</td><td>${esc(p.provider_name)}</td>
+    <td><b>${esc(rupees(p.amount))}</b>${p.platform_fee ? `<small>fee ${esc(rupees(p.platform_fee))}</small>` : ''}</td>
+    <td>${p.method ? esc(M[p.method]) : '–'}${p.gateway_ref ? `<small>${esc(p.gateway_ref)}</small>` : ''}${p.is_test ? '<small class="ad-warn">test</small>' : ''}</td>
+    <td><span class="db-badge db-badge-${tone}">${icon(ic)}${label}</span><small>${esc(formatWhen(p.paid_at || p.requested_at))}</small></td></tr>`; });
+  return `<div class="db-stats db-stats-4 ad-money">
+      <div class="db-stat db-stat-success"><span class="db-stat-icon">${icon('wallet')}</span><span><b>${esc(rupees(t.paid_total))}</b><small>Paid in total</small></span></div>
+      <div class="db-stat db-stat-info"><span class="db-stat-icon">${icon('lock')}</span><span><b>${esc(rupees(t.online_total))}</b><small>Online · ${esc(rupees(t.cash_total))} cash</small></span></div>
+      <div class="db-stat db-stat-gold"><span class="db-stat-icon">${icon('award')}</span><span><b>${esc(rupees(t.fees_total))}</b><small>PakServe fees (${d.fee_percent}% online)</small></span></div>
+      <div class="db-stat db-stat-danger"><span class="db-stat-icon">${icon('clock')}</span><span><b>${esc(rupees(t.waiting_total))}</b><small>Waiting to be paid</small></span></div>
+    </div>
+    <div class="db-toolbar">${chips('payments.status', [['', 'All'], ['requested', 'Waiting'], ['paid', 'Paid'], ['cancelled', 'Withdrawn']], f.status)}</div>
+    <p class="ad-hint">${icon('info')}${d.mode === 'sandbox' ? 'Online payment is in <b>TEST MODE</b>: no real money moves until a JazzCash / Easypaisa merchant account is connected.' : d.mode === 'off' ? 'Online payment is switched off. Customers pay in cash.' : 'Online payment is live.'} Cash is recorded when the provider confirms it.</p>
+    ${rows.length ? table(['Booking', 'Customer', 'Provider', 'Amount', 'Method', 'Status'], rows) + pager(d.page, d.pages) : emptyState('wallet', 'No payments yet', 'Payments appear here when providers ask for payment.')}`;
 }
 
 // ---------- activity log ----------
@@ -288,7 +417,7 @@ async function paneLog() {
     : emptyState('shield-check', 'No activity yet', 'Admin decisions are listed here.');
 }
 
-const PANES = { providers: paneProviders, reports: paneReports, reviews: paneReviews, users: paneUsers, bookings: paneBookings, log: paneLog };
+const PANES = { providers: paneProviders, reports: paneReports, reviews: paneReviews, listings: paneListings, categories: paneCategories, users: paneUsers, bookings: paneBookings, payments: panePayments, log: paneLog };
 
 async function paint() {
   $$('[data-tab]', root).forEach(t => {
@@ -345,6 +474,55 @@ export async function render(el, user) {
     const op = e.target.closest('[data-open-provider]');
     if (op) { try { await openProvider(Number(op.dataset.openProvider)); } catch (err) { toast(err.message, 'danger'); } return; }
 
+
+    const hl = e.target.closest('[data-hide-listing]');
+    if (hl) {
+      const reason = await askReason({ title: `Take down "${hl.dataset.title}"?`, text: 'It disappears from the provider\'s profile and search. The provider sees your reason.', min: 10, confirm: 'Take down', placeholder: 'e.g. The price range is not realistic, please correct it.' });
+      if (reason === null) return;
+      try { await api(`/api/admin/listings/${hl.dataset.hideListing}/hide`, { method: 'POST', body: { reason } }); toast('Listing taken down. The provider has been told.'); }
+      catch (err) { toast(err.message, 'danger'); }
+      await paint(); return;
+    }
+    const ul = e.target.closest('[data-unhide-listing]');
+    if (ul) {
+      if (!await askConfirm({ title: `Show "${ul.dataset.title}" again?`, text: 'Customers can see and book it again.', confirm: 'Show again' })) return;
+      try { await api(`/api/admin/listings/${ul.dataset.unhideListing}/unhide`, { method: 'POST', body: {} }); toast('Listing is live again.'); }
+      catch (err) { toast(err.message, 'danger'); }
+      await paint(); return;
+    }
+    if (e.target.closest('[data-clear-dates]')) { st.bookings.from = ''; st.bookings.to = ''; st.bookings.page = 1; await paint(); return; }
+    const am = e.target.closest('[data-add-main]');
+    const as = e.target.closest('[data-add-sub]');
+    if (am || as) {
+      const name = await askName(am ? { title: 'Add a main category', text: 'e.g. Vehicle Services', confirm: 'Add' }
+        : { title: `Add a service to ${as.dataset.name}`, text: 'Providers can then choose it and customers can search for it.', confirm: 'Add' });
+      if (name === null) return;
+      try { await api('/api/admin/categories', { method: 'POST', body: as ? { name, parent_id: Number(as.dataset.addSub) } : { name } }); toast(`"${name}" added.`); }
+      catch (err) { toast(err.details && err.details.name ? err.details.name : err.message, 'danger'); }
+      await paint(); return;
+    }
+    const rn = e.target.closest('[data-rename-cat]');
+    if (rn) {
+      const name = await askName({ title: `Rename "${rn.dataset.name}"`, value: rn.dataset.name });
+      if (name === null || name === rn.dataset.name) return;
+      try { await api(`/api/admin/categories/${rn.dataset.renameCat}`, { method: 'PATCH', body: { name } }); toast('Name changed.'); }
+      catch (err) { toast(err.details && err.details.name ? err.details.name : err.message, 'danger'); }
+      await paint(); return;
+    }
+    const tc = e.target.closest('[data-toggle-cat]');
+    if (tc) {
+      const on = tc.dataset.on === '1';
+      let reason;
+      if (on) {
+        reason = await askReason({ title: `Switch off "${tc.dataset.name}"?`, text: 'Customers stop seeing it in search and menus. Providers keep their data. You can switch it on again.', min: 0, max: 255, confirm: 'Switch off', placeholder: 'Optional note for the activity log' });
+        if (reason === null) return;
+      }
+      try {
+        await api(`/api/admin/categories/${tc.dataset.toggleCat}`, { method: 'PATCH', body: on ? { is_active: false, ...(reason ? { reason } : {}) } : { is_active: true } });
+        toast(on ? 'Switched off.' : 'Switched on.');
+      } catch (err) { toast(err.message, 'danger'); }
+      await paint(); return;
+    }
     const rs = e.target.closest('[data-resolve]');
     if (rs) {
       const note = await askReason({ title: `Resolve report #${rs.dataset.resolve}?`, text: 'Write what you checked or did (optional). It is saved in the activity log.', label: 'Note', min: 0, max: 200, confirm: 'Mark resolved', tone: 'primary', placeholder: 'e.g. Checked the profile, details are correct.' });
@@ -392,6 +570,13 @@ export async function render(el, user) {
   });
 
   root.addEventListener('submit', async e => {
+    const d = e.target.closest('[data-dates]');
+    if (d) {
+      e.preventDefault();
+      if (d.from.value && d.to.value && d.to.value < d.from.value) { toast('"To" date cannot be before the "From" date.', 'danger'); return; }
+      st.bookings.from = d.from.value; st.bookings.to = d.to.value; st.bookings.page = 1;
+      await paint(); return;
+    }
     const f = e.target.closest('[data-search]');
     if (!f) return;
     e.preventDefault();

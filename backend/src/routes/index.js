@@ -15,6 +15,7 @@ router.use('/categories', require('./category.routes'));      // Module 4
 router.use('/provider', require('./provider.routes'));        // Module 5
 router.use('/bookings', require('./booking.routes'));         // Modules 7-8: consumer bookings and reviews
 router.use('/notifications', require('./notification.routes')); // Module 9
+router.use('/assistant', require('./assistant.routes'));      // Module 16: AI service assistant (EN-01)
 router.use('/', require('./search.routes'));                  // Module 6: /search, /providers/:id
 router.use('/admin', require('./admin.routes'));              // admin only
 

@@ -21,5 +21,7 @@ module.exports = {
   loginLimiter: limiter(15, 10),    // 10 login attempts per 15 minutes
   registerLimiter: limiter(60, 10), // 10 registrations per hour
   emailLimiter: limiter(15, 5),     // 5 verification/reset emails per 15 minutes
-  reportLimiter: limiter(60, 10)    // 10 profile reports per hour
+  reportLimiter: limiter(60, 10),   // 10 profile reports per hour
+  payLimiter: limiter(15, 10),      // 10 payment tries per 15 minutes
+  assistantLimiter: limiter(60, 20) // 20 assistant questions per hour
 };

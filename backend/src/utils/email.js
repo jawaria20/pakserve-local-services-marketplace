@@ -68,4 +68,22 @@ function sendPasswordResetEmail(user, rawToken) {
   });
 }
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, sentInTests };
+// --- Notification emails (Module 15) -----------------------------------
+// The same short message as the bell notification, with a link to the
+// dashboard. No phone numbers or addresses are put in emails.
+const SUBJECTS = {
+  booking_status: 'Update on your PakServe booking',
+  approval: 'Your PakServe provider profile',
+  payment: 'PakServe payment update',
+  account_status: 'Your PakServe account',
+  review: 'New review on PakServe'
+};
+function sendNotificationEmail(user, { type, message, bookingId }) {
+  return sendEmail({
+    to: user.email,
+    subject: SUBJECTS[type] || 'PakServe update',
+    text: `Assalam-o-Alaikum ${user.full_name},\n\n${message}\n\nOpen your dashboard: ${APP_URL}/dashboard.html${bookingId ? ` (booking #${bookingId})` : ''}\n\nYou receive this email because you have a PakServe account.\n\nPakServe`
+  });
+}
+
+module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendNotificationEmail, sentInTests };

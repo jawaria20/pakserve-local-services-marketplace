@@ -356,3 +356,6 @@
   .su-extras { grid-template-columns: 1fr; }
   .su-done-btns .btn { width: 100%; justify-content: center; }
 }
+
+/* listing taken down by an admin (Module 13) */
+.su-admin-note { display: block; width: 100%; color: var(--danger, #B42318); font-size: .82rem; margin-top: 4px; }

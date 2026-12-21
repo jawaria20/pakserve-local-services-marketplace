@@ -19,7 +19,11 @@ const SITE_URL = APP_URL.replace(/\/+$/, '');
 const PUBLIC_PAGES = [
   { file: 'index.html', loc: '/', priority: '1.0', changefreq: 'daily' },
   { file: 'search.html', loc: '/search.html', priority: '0.9', changefreq: 'daily' },
-  { file: 'register.html', loc: '/register.html?role=provider', priority: '0.6', changefreq: 'monthly' }
+  { file: 'register.html', loc: '/register.html?role=provider', priority: '0.6', changefreq: 'monthly' },
+  { file: 'about.html', loc: '/about.html', priority: '0.5', changefreq: 'monthly' },
+  { file: 'contact.html', loc: '/contact.html', priority: '0.5', changefreq: 'monthly' },
+  { file: 'privacy.html', loc: '/privacy.html', priority: '0.3', changefreq: 'yearly' },
+  { file: 'terms.html', loc: '/terms.html', priority: '0.3', changefreq: 'yearly' }
 ];
 
 const exists = (file) => fs.access(path.join(FRONTEND, file)).then(() => true, () => false);
@@ -55,6 +59,7 @@ router.get('/robots.txt', (req, res) => {
     'Disallow: /dashboard.html',
     'Disallow: /verify-email.html',
     'Disallow: /reset-password.html',
+    'Disallow: /account.html',
     '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     ''
@@ -71,6 +76,10 @@ router.get('/sitemap.xml', async (req, res, next) => {
     if (await exists('search.html')) {
       const parents = await categoryService.listPublic();
       for (const c of parents) urls.push({ loc: `${SITE_URL}/search.html?category=${c.category_id}`, priority: '0.8', changefreq: 'weekly' });
+    }
+    // SEO landing pages with real providers (EN-02)
+    for (const e of await require('./landing.routes').sitemapEntries()) {
+      urls.push({ loc: SITE_URL + e.loc, priority: e.priority, changefreq: 'weekly' });
     }
     const body = urls.map(u =>
       `  <url><loc>${xmlEscape(u.loc)}</loc><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`).join('\n');

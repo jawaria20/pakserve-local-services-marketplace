@@ -3,6 +3,7 @@
 // complete the profile is.
 
 import { api } from './api.js';
+import { providerPayment, askAmount } from './payments-ui.js';
 import { esc, icon, rupees, toast } from './ui.js';
 import {
   $, $$, STATUS, statusBadge, formatWhen, whenHint, priceRange, whatsappLink, stars,
@@ -159,6 +160,7 @@ function bookingCard(b) {
           <a class="btn btn-sm btn-outline" href="tel:${esc(phone)}">${icon('phone')}${esc(phone)}</a>
           ${wa ? `<a class="btn btn-sm db-wa" href="${esc(wa)}" target="_blank" rel="noopener">${icon('message-circle')}WhatsApp</a>` : ''}
         </div>` : ''}
+        ${providerPayment(b)}
         ${foot}
       </div>
       ${actions ? `<div class="db-booking-actions">${actions}</div>` : ''}
@@ -285,7 +287,29 @@ export async function render(el, user) {
     const pg = e.target.closest('[data-page]');
     if (pg) { view.page = Number(pg.dataset.page); await paintList(); $('.db-tabs', root).scrollIntoView({ behavior: 'smooth' }); return; }
     const a = e.target.closest('[data-act]');
-    if (a) act(Number(a.closest('[data-booking]').dataset.booking), a.dataset.act);
+    if (a) { act(Number(a.closest('[data-booking]').dataset.booking), a.dataset.act); return; }
+    const pay = e.target.closest('[data-pay-ask], [data-pay-cash], [data-pay-withdraw]');
+    if (pay) {
+      const id = Number(pay.closest('[data-booking]').dataset.booking);
+      try {
+        const b = await api(`/api/provider/bookings/${id}`);
+        if (pay.matches('[data-pay-ask]')) {
+          const amount = await askAmount(b);
+          if (amount === null) return;
+          await api(`/api/provider/bookings/${id}/payment-request`, { method: 'POST', body: { amount } });
+          toast(`Payment request for ${rupees(amount)} sent to ${b.consumer.name}.`);
+        } else if (pay.matches('[data-pay-cash]')) {
+          if (!await askConfirm({ title: `Cash ${rupees(b.payment.amount)} received?`, text: 'Only confirm when the money is in your hand. This cannot be undone.', confirm: 'Yes, received' })) return;
+          await api(`/api/provider/bookings/${id}/payment-cash`, { method: 'POST' });
+          toast('Cash payment recorded.');
+        } else {
+          if (!await askConfirm({ title: 'Withdraw the payment request?', text: 'The customer will no longer see the Pay button. You can ask again later.', confirm: 'Withdraw', tone: 'danger' })) return;
+          await api(`/api/provider/bookings/${id}/payment-cancel`, { method: 'POST' });
+          toast('Payment request withdrawn.');
+        }
+      } catch (er) { toast(er.message, 'danger'); }
+      await paintList();
+    }
   });
 
   root.addEventListener('submit', async e => {

@@ -18,6 +18,8 @@ router.post('/resend-verification', emailLimiter, rules.emailOnly, validate, c.r
 router.post('/login',               loginLimiter, rules.login, validate, c.login);
 router.post('/logout',              c.logout);
 router.get('/me',                   requireAuth, c.me);
+router.patch('/me',                 requireAuth, rules.updateMe, validate, c.updateMe);
+router.post('/change-password',     requireAuth, loginLimiter, rules.changePassword, validate, c.changePassword);
 router.get('/session',              c.session);
 router.post('/forgot-password',     emailLimiter, rules.emailOnly, validate, c.forgotPassword);
 router.post('/reset-password',      rules.resetPassword, validate, c.resetPassword);

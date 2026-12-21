@@ -140,9 +140,29 @@
       <div class="container">
         <ul class="trust-row">
           <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#shield"></use></svg></span><div><strong>Checked providers</strong><span>Our team approves every profile</span></div></li>
-          <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#wallet"></use></svg></span><div><strong>Pay after the job</strong><span>Directly to the provider</span></div></li>
+          <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#wallet"></use></svg></span><div><strong>Pay after the job</strong><span>Online or in cash</span></div></li>
           <li><span class="trust-icon"><svg class="icon"><use href="/assets/icons.svg#star"></use></svg></span><div><strong>Real reviews</strong><span>Only from completed bookings</span></div></li>
         </ul>
+      </div>
+    </section>
+
+    <!-- ================= Section 1b: AI service assistant (Module 16, EN-01) ================= -->
+    <section class="section assist" aria-labelledby="assist-title">
+      <div class="container assist-inner">
+        <div class="assist-text">
+          <p class="assist-kicker"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#sparkles"></use></svg>PakServe Assistant · <span lang="ur" dir="rtl">مدد چاہیے؟</span></p>
+          <h2 id="assist-title">Not sure which service you need?</h2>
+          <p>Describe the problem in your own words, in English or Roman Urdu. The assistant suggests the right service and shows approved providers near you.</p>
+          <p class="assist-examples">Try: <button type="button" class="assist-chip" data-assist-example>mera AC thanda nahi kar raha</button><button type="button" class="assist-chip" data-assist-example>kitchen ka nal leak ho raha hai</button><button type="button" class="assist-chip" data-assist-example>need a maths tutor for my son</button></p>
+        </div>
+        <form class="assist-box" data-assist-form novalidate>
+          <label for="assist-q" class="assist-label">What do you need help with?</label>
+          <textarea class="textarea" id="assist-q" name="message" rows="3" maxlength="500" placeholder="e.g. Ghar ki bijli baar baar ja rahi hai, Bahawalpur"></textarea>
+          <small class="field-error" data-assist-err></small>
+          <button type="submit" class="btn btn-gold" data-assist-go><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#sparkles"></use></svg><span>Find the right service</span></button>
+          <div class="assist-answer" data-assist-answer aria-live="polite" hidden></div>
+          <p class="assist-note">Suggestions can be wrong; please check the provider's services before booking. What you type is not saved.</p>
+        </form>
       </div>
     </section>
 
@@ -219,7 +239,7 @@
             </div>
             <div class="step-body">
               <h3><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#smile"></use></svg></span>Get it done, then pay</h3>
-              <p>The provider does the job. You pay them directly (cash, JazzCash or Easypaisa), then leave an honest review.</p>
+              <p>The provider does the job. You pay after the job: online with JazzCash or Easypaisa in PakServe, or in cash. Then leave an honest review.</p>
               <p class="urdu step-urdu" lang="ur">کام مکمل ہونے کے بعد ادائیگی کریں</p>
             </div>
           </li>
@@ -270,7 +290,7 @@
               <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#sparkles"></use></svg></span><span><b>Free to join</b><small>No sign-up fee</small></span></li>
               <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wallet"></use></svg></span><span><b>You set your prices</b><small>Add your services and rates</small></span></li>
               <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg></span><span><b>Choose your cities</b><small>Work where you want</small></span></li>
-              <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#heart-handshake"></use></svg></span><span><b>Paid directly</b><small>Customers pay you after the job</small></span></li>
+              <li><span class="jb-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#heart-handshake"></use></svg></span><span><b>Get paid</b><small>Online or in cash, after the job</small></span></li>
             </ul>
 
             <ol class="join-steps" aria-label="How to join">

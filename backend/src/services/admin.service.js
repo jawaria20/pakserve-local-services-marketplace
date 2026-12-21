@@ -187,4 +187,65 @@ async function auditLog({ targetType, page = 1, limit = 50 }) {
   return { results: rows, total, page, limit, pages: Math.ceil(total / limit) };
 }
 
-module.exports = { listProviders, getProvider, decideProvider, listUsers, setUserActive, stats, auditLog };
+
+// --- Service listings (FR-ADMIN-04) ------------------------------------------
+// status: 'live' = shown on the site, 'off' = switched off by the provider,
+// 'hidden' = taken down by an admin.
+
+async function listAllListings({ status, q, page = 1, limit = 20 }) {
+  const where = ['1 = 1'];
+  const params = [];
+  if (status === 'live') where.push("sl.is_active = TRUE AND pp.status = 'approved' AND u.is_active = TRUE");
+  else if (status === 'off') where.push('sl.is_active = FALSE AND sl.admin_hidden = FALSE');
+  else if (status === 'hidden') where.push('sl.admin_hidden = TRUE');
+  if (q) {
+    const like = `%${escapeLike(q)}%`;
+    where.push('(sl.title LIKE ? OR u.full_name LIKE ? OR c.name LIKE ?)');
+    params.push(like, like, like);
+  }
+  const from = `FROM service_listings sl
+     JOIN provider_profiles pp ON pp.provider_id = sl.provider_id
+     JOIN users u ON u.user_id = pp.user_id
+     JOIN categories c ON c.category_id = sl.category_id`;
+  const whereSql = where.join(' AND ');
+  const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total ${from} WHERE ${whereSql}`, params);
+  const [rows] = await pool.query(
+    `SELECT sl.listing_id, sl.title, sl.description, sl.price_min, sl.price_max, sl.duration_estimate,
+            sl.is_active, sl.admin_hidden, sl.admin_hidden_reason, sl.created_at,
+            c.name AS category, pp.provider_id, pp.status AS provider_status, u.full_name AS provider_name, u.city
+     ${from} WHERE ${whereSql}
+     ORDER BY sl.admin_hidden DESC, sl.created_at DESC, sl.listing_id DESC
+     LIMIT ? OFFSET ?`, [...params, limit, (page - 1) * limit]);
+  return {
+    results: rows.map(r => ({ ...r, price_min: Number(r.price_min), price_max: Number(r.price_max),
+      is_active: Boolean(r.is_active), admin_hidden: Boolean(r.admin_hidden) })),
+    total, page, limit, pages: Math.ceil(total / limit)
+  };
+}
+
+async function setListingHidden(adminId, listingId, hide, reason = null) {
+  return inTransaction(async (conn) => {
+    const [rows] = await conn.query(
+      `SELECT sl.listing_id, sl.title, sl.admin_hidden, pp.user_id
+       FROM service_listings sl JOIN provider_profiles pp ON pp.provider_id = sl.provider_id
+       WHERE sl.listing_id = ? FOR UPDATE`, [listingId]);
+    const l = rows[0];
+    if (!l) throw new AppError(404, 'NOT_FOUND', 'Listing not found.');
+    if (Boolean(l.admin_hidden) === hide) {
+      throw new AppError(409, 'INVALID_STATUS', hide ? 'This listing is already hidden.' : 'This listing is not hidden.');
+    }
+    if (hide) {
+      await conn.query('UPDATE service_listings SET admin_hidden = TRUE, admin_hidden_reason = ?, is_active = FALSE WHERE listing_id = ?', [reason, listingId]);
+    } else {
+      // Shown again: the provider's own on/off switch goes back on
+      await conn.query('UPDATE service_listings SET admin_hidden = FALSE, admin_hidden_reason = NULL, is_active = TRUE WHERE listing_id = ?', [listingId]);
+    }
+    await logAdminAction(conn, { adminId, action: hide ? 'hide_listing' : 'unhide_listing', targetType: 'listing', targetId: listingId, reason });
+    await notifyUser(conn, { userId: l.user_id, type: 'account_status',
+      message: (hide ? `An admin took your service "${l.title}" off the site. Reason: ${reason}`
+                     : `Your service "${l.title}" is back on the site.`).slice(0, 255) });
+  });
+}
+
+module.exports = {
+  listAllListings, setListingHidden, listProviders, getProvider, decideProvider, listUsers, setUserActive, stats, auditLog };

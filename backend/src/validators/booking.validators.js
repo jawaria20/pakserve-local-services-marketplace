@@ -65,13 +65,30 @@ const respond = [
     .isLength({ min: 2, max: 500 }).withMessage('Reply must be 2 to 500 characters')
 ];
 
+const payRequest = [...id, body('amount').isFloat({ min: 100, max: 500000 }).withMessage('Amount must be from Rs 100 to Rs 500,000').toFloat()
+  .customSanitizer(v => Math.round(v))];
+const payOnline = [
+  ...id,
+  body('method').isIn(['jazzcash', 'easypaisa']).withMessage('Choose JazzCash or Easypaisa'),
+  body('wallet').isString().trim().matches(/^03[0-9]{9}$/).withMessage('Wallet number must look like 03001234567'),
+  body('otp').isString().trim().matches(/^[0-9]{6}$/).withMessage('Enter the 6-digit code')
+];
+
 module.exports = {
+  payRequest, payOnline,
   id, list, create, review, respond, paging,
   consumerCancel: [...id, optionalReason],
   providerCancel: [...id, requiredReason],
   hideReview: [...id, requiredReason],
   notifications: [...paging, query('unread').optional({ values: 'falsy' }).isIn(['true', 'false']).withMessage('unread must be true or false')],
   adminReviews: [...paging, query('hidden').optional({ values: 'falsy' }).isIn(['true', 'false']).withMessage('hidden must be true or false')],
+  adminBookings: [
+    ...paging,
+    query('status').optional({ values: 'falsy' }).isIn(STATUSES).withMessage(`status must be one of: ${STATUSES.join(', ')}`),
+    query('from').optional({ values: 'falsy' }).isISO8601({ strict: true }).withMessage('from must be a date like 2026-12-22').bail().matches(/^\d{4}-\d{2}-\d{2}$/).withMessage('from must be a date like 2026-12-22'),
+    query('to').optional({ values: 'falsy' }).isISO8601({ strict: true }).withMessage('to must be a date like 2026-12-22').bail().matches(/^\d{4}-\d{2}-\d{2}$/).withMessage('to must be a date like 2026-12-22')
+      .custom((to, { req }) => !req.query.from || to >= req.query.from).withMessage('"To" date cannot be before the "From" date')
+  ],
   auditLog: [...paging, query('target_type').optional({ values: 'falsy' })
     .isIn(['user', 'provider', 'listing', 'review', 'category']).withMessage('Unknown target type')]
 };

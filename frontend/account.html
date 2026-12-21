@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account | PakServe</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script type="module" src="/js/account.js"></script>
+</head>
+<body class="page-dash">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="db-top">
+      <div class="container db-top-inner">
+        <div>
+          <p class="db-kicker"><span lang="ur" dir="rtl">میرا اکاؤنٹ</span> · My account</p>
+          <h1 data-hello>My account</h1>
+          <p class="db-top-text">Keep your name, mobile number and city up to date, and change your password.</p>
+        </div>
+        <a class="btn btn-gold" href="/dashboard.html"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#dashboard"></use></svg>My dashboard</a>
+      </div>
+    </section>
+
+    <section class="db-body">
+      <div class="container ac-grid">
+
+        <!-- 1. My details -->
+        <article class="ac-card" aria-labelledby="ac-details-title">
+          <header class="ac-card-head">
+            <span class="ac-card-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg></span>
+            <div><h2 id="ac-details-title">My details</h2><p>Providers see your mobile number only after they accept your booking.</p></div>
+          </header>
+          <div class="auth-alert" data-details-alert hidden></div>
+          <form class="auth-form" data-details-form novalidate>
+            <div class="field" data-field="full_name">
+              <label for="ac-name">Full name</label>
+              <div class="input-icon">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg>
+                <input class="input" id="ac-name" name="full_name" autocomplete="name" maxlength="100" required>
+              </div>
+              <small class="field-error" data-err></small>
+            </div>
+            <div class="auth-row">
+              <div class="field" data-field="phone">
+                <label for="ac-phone">Mobile number</label>
+                <div class="input-icon">
+                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#phone"></use></svg>
+                  <input class="input" id="ac-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="20" placeholder="03001234567" required>
+                </div>
+                <small class="field-error" data-err></small>
+              </div>
+              <div class="field" data-field="city">
+                <label for="ac-city">City</label>
+                <div class="input-icon">
+                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#map-pin"></use></svg>
+                  <select class="select" id="ac-city" name="city" required></select>
+                </div>
+                <small class="field-error" data-err></small>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ac-email">Email (used to log in)</label>
+              <div class="input-icon">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mail"></use></svg>
+                <input class="input" id="ac-email" type="email" readonly aria-readonly="true">
+              </div>
+              <small class="field-hint">To change your email, contact PakServe support.</small>
+            </div>
+            <button type="submit" class="btn btn-primary" data-details-save><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg><span>Save my details</span></button>
+          </form>
+        </article>
+
+        <!-- 2. Password -->
+        <article class="ac-card" aria-labelledby="ac-pass-title">
+          <header class="ac-card-head">
+            <span class="ac-card-icon gold"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg></span>
+            <div><h2 id="ac-pass-title">Change password</h2><p>You stay logged in here. Other phones and computers are logged out.</p></div>
+          </header>
+          <div class="auth-alert" data-pass-alert hidden></div>
+          <form class="auth-form" data-pass-form novalidate>
+            <div class="field" data-field="current_password">
+              <label for="ac-current">Current password</label>
+              <div class="input-icon auth-pass">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg>
+                <input class="input" id="ac-current" name="current_password" type="password" autocomplete="current-password" maxlength="64" required>
+                <button type="button" class="auth-eye" data-eye="current" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg></button>
+              </div>
+              <small class="field-error" data-err></small>
+            </div>
+            <div class="field" data-field="new_password">
+              <label for="ac-new">New password</label>
+              <div class="input-icon auth-pass">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg>
+                <input class="input" id="ac-new" name="new_password" type="password" autocomplete="new-password" maxlength="64" required aria-describedby="ac-rules">
+                <button type="button" class="auth-eye" data-eye="new" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#eye"></use></svg></button>
+              </div>
+              <ul class="auth-rules" id="ac-rules" data-rules>
+                <li data-rule="length">8 or more characters</li>
+                <li data-rule="letter">At least one letter</li>
+                <li data-rule="number">At least one number</li>
+              </ul>
+              <small class="field-error" data-err></small>
+            </div>
+            <button type="submit" class="btn btn-gold" data-pass-save><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg><span>Change password</span></button>
+          </form>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+</body>
+</html>

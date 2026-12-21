@@ -541,12 +541,13 @@ function paintListings() {
       <div class="su-listing-main">
         <b>${esc(l.title)}</b>
         <small>${esc(l.category_name)}${l.duration_estimate ? ` · ${esc(l.duration_estimate)}` : ''}</small>
-        ${l.is_active ? '' : '<span class="badge badge-muted">Hidden from customers</span>'}
+        ${l.admin_hidden ? `<span class="badge badge-danger">Taken down by admin</span><small class="su-admin-note">${esc(l.admin_hidden_reason || '')} · Fix it and contact PakServe support.</small>`
+          : l.is_active ? '' : '<span class="badge badge-muted">Hidden from customers</span>'}
       </div>
       <span class="su-listing-price">${rs(l.price_min)}${Number(l.price_max) > Number(l.price_min) ? ` – ${rs(l.price_max)}` : ''}</span>
       <span class="su-listing-btns">
         <button type="button" class="btn btn-ghost btn-sm" data-edit-listing="${l.listing_id}">${icon('pencil')}Edit</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-toggle-listing="${l.listing_id}">${l.is_active ? 'Hide' : 'Show'}</button>
+        ${l.admin_hidden ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-toggle-listing="${l.listing_id}">${l.is_active ? 'Hide' : 'Show'}</button>`}
       </span>
     </li>`).join('') : '<li class="su-empty-row">No services yet. Add your first one below.</li>';
 }

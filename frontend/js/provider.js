@@ -488,7 +488,7 @@ function setUpBooking(p, name) {
           <button type="button" class="btn btn-ghost" data-book-cancel>Cancel</button>
           <button type="submit" class="btn btn-primary" data-book-send>${icon('calendar-check')}Send booking request</button>
         </div>
-        <p class="pv-book-small">No payment now. You pay the provider directly after the job. Their phone number is shared after they accept.</p>
+        <p class="pv-book-small">No payment now. You pay after the job, online or in cash. Their phone number is shared after they accept.</p>
       </form>`;
     const form = body.querySelector('form');
     const dateBox = form.elements.date;

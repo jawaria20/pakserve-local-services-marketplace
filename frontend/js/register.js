@@ -28,7 +28,7 @@ const SIDE = {
     text: 'Find approved electricians, plumbers, AC technicians, tutors and more in your city.',
     points: [
       ['shield-check', 'Approved providers', 'Every profile is checked by our team'],
-      ['wallet', 'Pay after the job', 'No online payment, pay the provider directly'],
+      ['wallet', 'Pay after the job', 'Online (JazzCash, Easypaisa) or in cash'],
       ['star-solid', 'Real reviews', 'Only customers with a completed booking can review']
     ]
   },
@@ -38,7 +38,7 @@ const SIDE = {
     text: 'Join free, show your work and prices, and get booking requests from people in your city.',
     points: [
       ['calendar-check', 'Booking requests', 'Customers send requests, you accept the ones you want'],
-      ['wallet', 'Customers pay you', 'Directly, after the job. No commission'],
+      ['wallet', 'Customers pay you', 'Online or in cash, after the job'],
       ['award', 'Build your name', 'Reviews and completed jobs show on your profile']
     ]
   }
